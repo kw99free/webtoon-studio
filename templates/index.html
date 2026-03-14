@@ -1,0 +1,3909 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Webtoon Studio</title>
+<link rel="icon" href="/favicon.ico" type="image/x-icon">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@400;600;700;800&display=swap');
+
+  :root {
+    --ink: #1a1520;
+    --panel: #f7f5fc;
+    --panel2: #ede8f8;
+    --accent: #7c3aed;
+    --accent2: #f59e0b;
+    --accent3: #ec4899;
+    --success: #10b981;
+    --danger: #ef4444;
+    --text: #2d2540;
+    --muted: #7c6f99;
+    --border: #c4b8e8;
+    --shadow: 3px 3px 0px var(--ink);
+    --radius: 12px;
+    --sidebar: 280px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: #e8e0f0;
+    background-image:
+      radial-gradient(circle at 20% 20%, rgba(124,58,237,0.08) 0%, transparent 50%),
+      radial-gradient(circle at 80% 80%, rgba(236,72,153,0.08) 0%, transparent 50%),
+      repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(180,160,220,0.15) 39px, rgba(180,160,220,0.15) 40px),
+      repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(180,160,220,0.15) 39px, rgba(180,160,220,0.15) 40px);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ─── Header ─── */
+  #header {
+    background: var(--ink);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    height: 56px;
+    border-bottom: 3px solid var(--accent2);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    gap: 16px;
+  }
+  .logo {
+    font-family: 'Bangers', cursive;
+    font-size: 28px;
+    letter-spacing: 2px;
+    color: var(--accent2);
+    text-shadow: 2px 2px 0 var(--accent3);
+    flex-shrink: 0;
+  }
+  .logo span { color: white; }
+  #status-badge {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 20px;
+    border: 2px solid;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .status-demo { background: rgba(245,158,11,0.2); color: var(--accent2); border-color: var(--accent2); }
+  .status-full { background: rgba(16,185,129,0.2); color: var(--success); border-color: var(--success); }
+
+  #header-nav { display: flex; gap: 4px; }
+  .nav-btn {
+    background: transparent;
+    border: 2px solid transparent;
+    color: rgba(255,255,255,0.7);
+    padding: 6px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    transition: all 0.15s;
+  }
+  .nav-btn:hover, .nav-btn.active {
+    background: rgba(124,58,237,0.3);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  /* ─── Layout ─── */
+  #app {
+    display: grid;
+    grid-template-columns: var(--sidebar) 1fr 340px;
+    grid-template-rows: 1fr;
+    height: calc(100vh - 56px);
+    gap: 0;
+  }
+
+  /* ─── Sidebar ─── */
+  #sidebar {
+    background: var(--ink);
+    border-right: 3px solid rgba(124,58,237,0.4);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .sidebar-tabs {
+    display: flex;
+    border-bottom: 2px solid rgba(255,255,255,0.1);
+  }
+  .sidebar-tab {
+    flex: 1;
+    background: transparent;
+    border: none;
+    color: rgba(255,255,255,0.5);
+    padding: 12px 4px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    transition: all 0.15s;
+    border-bottom: 3px solid transparent;
+  }
+  .sidebar-tab.active {
+    color: var(--accent2);
+    border-bottom-color: var(--accent2);
+  }
+  .sidebar-tab:hover:not(.active) { color: rgba(255,255,255,0.8); }
+
+  .sidebar-content { flex: 1; overflow-y: auto; padding: 12px; }
+  .sidebar-content::-webkit-scrollbar { width: 4px; }
+  .sidebar-content::-webkit-scrollbar-track { background: transparent; }
+  .sidebar-content::-webkit-scrollbar-thumb { background: rgba(124,58,237,0.5); border-radius: 2px; }
+
+  /* ─── Asset Cards ─── */
+  .asset-card {
+    background: rgba(255,255,255,0.05);
+    border: 2px solid rgba(255,255,255,0.1);
+    border-radius: var(--radius);
+    padding: 10px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+  }
+  .asset-card:hover { border-color: var(--accent); background: rgba(124,58,237,0.15); }
+  .asset-card.selected { border-color: var(--accent2); background: rgba(245,158,11,0.15); }
+  .asset-card.dragging { opacity: 0.5; }
+
+  .asset-card img {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(0,0,0,0.3);
+  }
+  .asset-card .asset-name {
+    font-size: 12px;
+    font-weight: 700;
+    color: #fff;
+    margin-top: 6px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .asset-card .asset-badge {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 2px 6px;
+    border-radius: 4px;
+    text-transform: uppercase;
+  }
+  .badge-trained { background: var(--success); color: #fff; }
+  .badge-ref { background: var(--accent2); color: var(--ink); }
+  .badge-untrained { background: rgba(255,255,255,0.2); color: rgba(255,255,255,0.7); }
+
+  .asset-actions { display: flex; gap: 4px; margin-top: 6px; }
+  .asset-action-btn {
+    flex: 1;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    color: rgba(255,255,255,0.7);
+    padding: 4px 6px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-align: center;
+  }
+  .asset-action-btn:hover { background: rgba(124,58,237,0.4); color: #fff; }
+  .asset-action-btn.danger:hover { background: rgba(239,68,68,0.4); }
+
+  .add-asset-btn {
+    width: 100%;
+    background: rgba(124,58,237,0.15);
+    border: 2px dashed rgba(124,58,237,0.5);
+    border-radius: var(--radius);
+    color: rgba(255,255,255,0.6);
+    padding: 16px;
+    cursor: pointer;
+    font-family: 'Nunito', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    transition: all 0.2s;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .add-asset-btn:hover { background: rgba(124,58,237,0.3); border-color: var(--accent); color: #fff; }
+
+  /* ─── Canvas Area ─── */
+  #canvas-area {
+    display: flex;
+    flex-direction: column;
+    background: var(--panel);
+    overflow: hidden;
+  }
+
+  #canvas-toolbar {
+    background: #fff;
+    border-bottom: 2px solid var(--border);
+    padding: 8px 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .tool-group {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    padding: 0 8px;
+    border-right: 1px solid var(--border);
+  }
+  .tool-group:last-child { border-right: none; }
+
+  .tool-btn {
+    background: transparent;
+    border: 2px solid transparent;
+    border-radius: 8px;
+    padding: 6px 10px;
+    cursor: pointer;
+    font-family: 'Nunito', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .tool-btn:hover { background: var(--panel2); color: var(--accent); }
+  .tool-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .tool-btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .tool-btn.primary:hover { background: #6d28d9; }
+  .tool-btn.generate-btn {
+    background: linear-gradient(135deg, var(--accent), var(--accent3));
+    color: #fff;
+    border-color: transparent;
+    font-size: 13px;
+    padding: 8px 18px;
+    box-shadow: var(--shadow);
+  }
+  .tool-btn.generate-btn:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--ink); }
+  .tool-btn.generate-btn:active { transform: translate(1px, 1px); box-shadow: 2px 2px 0 var(--ink); }
+
+  #canvas-wrapper {
+    flex: 1;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    position: relative;
+  }
+
+  #scene-canvas-container {
+    position: relative;
+    box-shadow: 6px 6px 0 var(--ink);
+    border: 3px solid var(--ink);
+    border-radius: 4px;
+    background: #fff;
+    overflow: hidden;
+    transition: all 0.2s;
+  }
+
+  #scene-canvas {
+    display: block;
+    max-width: 100%;
+    max-height: 100%;
+  }
+
+  #overlay-canvas {
+    position: absolute;
+    top: 0; left: 0;
+    pointer-events: all;
+    cursor: default;
+  }
+
+  /* Drop zones */
+  .drop-indicator {
+    position: absolute;
+    inset: 0;
+    background: rgba(124,58,237,0.15);
+    border: 3px dashed var(--accent);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Bangers', cursive;
+    font-size: 32px;
+    color: var(--accent);
+    pointer-events: none;
+  }
+  .drop-indicator.visible { display: flex; }
+
+  /* Scene elements overlay (for drag handles) */
+  .scene-element {
+    position: absolute;
+    border: 2px solid transparent;
+    cursor: move;
+    transition: border-color 0.15s;
+  }
+  .scene-element:hover { border-color: rgba(124,58,237,0.6); }
+  .scene-element.selected { border-color: var(--accent2) !important; }
+  .scene-element .resize-handle {
+    position: absolute;
+    bottom: -6px; right: -6px;
+    width: 12px; height: 12px;
+    background: var(--accent2);
+    border: 2px solid var(--ink);
+    border-radius: 2px;
+    cursor: se-resize;
+  }
+
+  /* ─── Right Panel ─── */
+  #right-panel {
+    background: #fff;
+    border-left: 3px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .panel-section {
+    padding: 16px;
+    border-bottom: 2px solid var(--border);
+  }
+  .panel-section h3 {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+
+  textarea, input[type="text"], select, input[type="number"] {
+    width: 100%;
+    background: var(--panel);
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 13px;
+    color: var(--text);
+    transition: border-color 0.15s;
+    outline: none;
+  }
+  textarea:focus, input:focus, select:focus { border-color: var(--accent); }
+  textarea { resize: vertical; min-height: 80px; }
+
+  .field-row { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; }
+  .field-row label { font-size: 12px; font-weight: 700; color: var(--muted); white-space: nowrap; min-width: 60px; }
+
+  .slider-row { margin-bottom: 10px; }
+  .slider-row label { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+    height: 4px;
+    background: var(--panel2);
+    border: none;
+    padding: 0;
+  }
+
+  .mode-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+  .mode-pill {
+    padding: 6px 12px;
+    border-radius: 20px;
+    border: 2px solid var(--border);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+    color: var(--muted);
+    background: var(--panel);
+  }
+  .mode-pill:hover { border-color: var(--accent); color: var(--accent); }
+  .mode-pill.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+  #right-panel-scroll { flex: 1; overflow-y: auto; }
+  #right-panel-scroll::-webkit-scrollbar { width: 4px; }
+  #right-panel-scroll::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  /* ─── Output Gallery ─── */
+  #output-gallery {
+    padding: 16px;
+  }
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .gallery-item {
+    position: relative;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 2px solid var(--border);
+    cursor: pointer;
+    transition: all 0.2s;
+    aspect-ratio: 2/3;
+  }
+  .gallery-item:hover { border-color: var(--accent); transform: scale(1.02); }
+  .gallery-item img { width: 100%; height: 100%; object-fit: cover; }
+  .gallery-item .del-btn {
+    position: absolute;
+    top: 4px; right: 4px;
+    background: rgba(239,68,68,0.9);
+    border: none;
+    color: #fff;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 12px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+  }
+  .gallery-item:hover .del-btn { display: flex; }
+
+  /* ─── Generate Progress ─── */
+  #gen-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(26,21,32,0.85);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+    flex-direction: column;
+    gap: 20px;
+  }
+  #gen-overlay.visible { display: flex; }
+  .gen-card {
+    background: var(--ink);
+    border: 3px solid var(--accent);
+    border-radius: var(--radius);
+    padding: 32px 40px;
+    text-align: center;
+    box-shadow: 8px 8px 0 var(--accent);
+    max-width: 400px;
+    width: 90%;
+  }
+  .gen-title {
+    font-family: 'Bangers', cursive;
+    font-size: 36px;
+    color: var(--accent2);
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+  }
+  .gen-sub { color: rgba(255,255,255,0.7); font-size: 14px; margin-bottom: 24px; }
+  .progress-bar-wrap { background: rgba(255,255,255,0.1); border-radius: 20px; height: 8px; overflow: hidden; }
+  .progress-bar { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent3)); border-radius: 20px; transition: width 0.4s; width: 0%; }
+  .gen-steps { color: rgba(255,255,255,0.5); font-size: 12px; margin-top: 12px; }
+
+  /* ─── Modals ─── */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(26,21,32,0.7);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 300;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: #fff;
+    border: 3px solid var(--ink);
+    border-radius: var(--radius);
+    padding: 24px;
+    box-shadow: 6px 6px 0 var(--ink);
+    max-width: 540px;
+    width: 90%;
+    max-height: 85vh;
+    overflow-y: auto;
+  }
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+  .modal-title {
+    font-family: 'Bangers', cursive;
+    font-size: 28px;
+    color: var(--accent);
+    letter-spacing: 1px;
+  }
+  .close-btn { background: none; border: none; font-size: 24px; cursor: pointer; color: var(--muted); }
+  .close-btn:hover { color: var(--danger); }
+
+  /* Character training */
+  .training-images-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0; }
+  .training-img-wrap {
+    aspect-ratio: 1;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 2px solid var(--border);
+    background: var(--panel);
+    cursor: pointer;
+    position: relative;
+  }
+  .training-img-wrap img { width: 100%; height: 100%; object-fit: cover; }
+  .training-img-wrap:hover::after {
+    content: '✕';
+    position: absolute;
+    inset: 0;
+    background: rgba(239,68,68,0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    color: #fff;
+    font-weight: 800;
+  }
+  .upload-thumb {
+    aspect-ratio: 1;
+    border: 2px dashed var(--border);
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 11px;
+    color: var(--muted);
+    transition: all 0.15s;
+    gap: 4px;
+  }
+  .upload-thumb:hover { border-color: var(--accent); color: var(--accent); }
+
+  .training-progress-bar {
+    background: var(--panel2);
+    border-radius: 20px;
+    height: 10px;
+    overflow: hidden;
+    margin: 8px 0;
+  }
+  .training-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--success));
+    border-radius: 20px;
+    transition: width 0.5s;
+    width: 0%;
+  }
+  .training-log {
+    background: var(--ink);
+    border-radius: 8px;
+    padding: 10px;
+    max-height: 120px;
+    overflow-y: auto;
+    font-family: monospace;
+    font-size: 11px;
+    color: rgba(255,255,255,0.7);
+  }
+
+  /* Buttons */
+  .btn {
+    padding: 10px 20px;
+    border-radius: 8px;
+    border: 2px solid var(--ink);
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.15s;
+    box-shadow: 3px 3px 0 var(--ink);
+  }
+  .btn:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--ink); }
+  .btn:active { transform: translate(1px, 1px); box-shadow: 2px 2px 0 var(--ink); }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-accent { background: var(--accent2); color: var(--ink); }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-secondary { background: var(--panel); color: var(--text); }
+  .btn-sm { padding: 6px 12px; font-size: 12px; box-shadow: 2px 2px 0 var(--ink); }
+  .btn-row { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+
+  /* Tags / chips */
+  .char-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--panel2);
+    border: 2px solid var(--border);
+    border-radius: 20px;
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text);
+    margin: 2px;
+  }
+  .char-chip .remove-chip { cursor: pointer; color: var(--muted); font-size: 14px; }
+  .char-chip .remove-chip:hover { color: var(--danger); }
+
+  /* Scene element list */
+  .scene-el-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    margin-bottom: 6px;
+    cursor: pointer;
+    background: var(--panel);
+    transition: all 0.15s;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .scene-el-item:hover { background: var(--panel2); border-color: var(--accent); }
+  .scene-el-item.selected { background: rgba(124,58,237,0.1); border-color: var(--accent); }
+  .scene-el-item img { width: 32px; height: 32px; object-fit: cover; border-radius: 4px; flex-shrink: 0; }
+  .scene-el-item .el-label { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .scene-el-item .el-up, .scene-el-item .el-down, .scene-el-item .el-del {
+    background: none; border: none; cursor: pointer; color: var(--muted); font-size: 14px; padding: 2px;
+  }
+  .scene-el-item .el-del:hover { color: var(--danger); }
+
+  /* Toast */
+  #toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--ink);
+    color: #fff;
+    padding: 12px 20px;
+    border-radius: 10px;
+    border-left: 4px solid var(--accent);
+    font-size: 13px;
+    font-weight: 700;
+    z-index: 500;
+    transition: all 0.3s;
+    opacity: 0;
+    transform: translateY(20px);
+    pointer-events: none;
+  }
+  #toast.show { opacity: 1; transform: translateY(0); }
+  #toast.error { border-color: var(--danger); }
+  #toast.success { border-color: var(--success); }
+
+  /* Settings panel */
+  #settings-modal .settings-grid { display: grid; gap: 12px; }
+  .settings-row { display: flex; flex-direction: column; gap: 4px; }
+  .settings-row label { font-size: 12px; font-weight: 700; color: var(--muted); }
+
+  /* Highlight animation */
+  @keyframes pulse-border {
+    0%, 100% { border-color: var(--accent); }
+    50% { border-color: var(--accent2); }
+  }
+  .pulse { animation: pulse-border 1.5s infinite; }
+
+  /* Loading dots */
+  .dots::after {
+    content: '';
+    animation: dots 1.5s steps(4, end) infinite;
+  }
+  @keyframes dots {
+    0%, 20% { content: ''; }
+    40% { content: '.'; }
+    60% { content: '..'; }
+    80%, 100% { content: '...'; }
+  }
+
+  #empty-canvas {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    gap: 16px;
+  }
+  .empty-icon { font-size: 64px; opacity: 0.15; }
+  .empty-text { font-family: 'Bangers', cursive; font-size: 24px; color: var(--muted); letter-spacing: 2px; opacity: 0.4; }
+
+  /* ─── Model Manager ─── */
+  #models-modal .modal { max-width: 820px; width: 95vw; }
+  .model-tabs { display: flex; gap: 0; border-bottom: 2px solid var(--border); margin-bottom: 16px; }
+  .model-tab {
+    padding: 10px 18px; background: transparent; border: none;
+    font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 13px;
+    color: var(--muted); cursor: pointer; border-bottom: 3px solid transparent;
+    transition: all 0.15s;
+  }
+  .model-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .model-tab:hover:not(.active) { color: var(--text); }
+
+  .model-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+  .model-card {
+    border: 2px solid var(--border); border-radius: var(--radius);
+    padding: 14px; background: var(--panel);
+    transition: all 0.2s; position: relative;
+  }
+  .model-card:hover { border-color: var(--accent); background: rgba(124,58,237,0.04); }
+  .model-card.active-model { border-color: var(--success); background: rgba(16,185,129,0.06); }
+  .model-card.downloading { border-color: var(--accent2); animation: pulse-border 1.5s infinite; }
+
+  .mc-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px; }
+  .mc-name { font-weight: 800; font-size: 14px; color: var(--text); line-height: 1.3; }
+  .mc-author { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+  .mc-style {
+    font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 20px;
+    background: var(--panel2); color: var(--accent); border: 1px solid var(--border);
+    text-transform: uppercase; letter-spacing: 0.5px; white-space: nowrap;
+  }
+  .mc-desc { font-size: 12px; color: var(--muted); margin: 6px 0 10px; line-height: 1.5; }
+  .mc-meta { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .mc-tag {
+    font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px;
+    background: var(--panel2); color: var(--muted);
+  }
+  .mc-size { font-size: 11px; color: var(--muted); }
+
+  .mc-status {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 11px; font-weight: 800; padding: 3px 10px; border-radius: 20px;
+    margin-bottom: 10px;
+  }
+  .status-ready { background: rgba(16,185,129,0.15); color: var(--success); }
+  .status-not_downloaded { background: var(--panel2); color: var(--muted); }
+  .status-downloading { background: rgba(245,158,11,0.15); color: var(--accent2); }
+  .status-failed { background: rgba(239,68,68,0.15); color: var(--danger); }
+
+  .mc-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+  .mc-btn {
+    flex: 1; min-width: 60px; padding: 6px 10px; border-radius: 6px;
+    border: 2px solid var(--ink); font-family: 'Nunito', sans-serif;
+    font-weight: 800; font-size: 11px; cursor: pointer;
+    transition: all 0.15s; box-shadow: 2px 2px 0 var(--ink); text-align: center;
+  }
+  .mc-btn:hover { transform: translate(-1px,-1px); box-shadow: 3px 3px 0 var(--ink); }
+  .mc-btn:active { transform: translate(1px,1px); box-shadow: 1px 1px 0 var(--ink); }
+  .mc-btn-dl { background: var(--accent); color: #fff; }
+  .mc-btn-use { background: var(--success); color: #fff; }
+  .mc-btn-del { background: var(--danger); color: #fff; }
+  .mc-btn-dis { background: var(--panel2); color: var(--muted); cursor: not-allowed; box-shadow: none; }
+
+  .mc-progress { margin-top: 8px; }
+  .mc-progress-bar { background: var(--panel2); border-radius: 20px; height: 6px; overflow: hidden; }
+  .mc-progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); border-radius: 20px; transition: width 0.4s; }
+  .mc-progress-text { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+  .recommended-badge {
+    position: absolute; top: 10px; right: 10px;
+    background: var(--accent2); color: var(--ink); font-size: 9px; font-weight: 800;
+    padding: 2px 6px; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.5px;
+  }
+
+  .disk-bar-wrap { background: var(--panel2); border-radius: 20px; height: 10px; overflow: hidden; margin: 6px 0; }
+  .disk-bar { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent3)); border-radius: 20px; }
+
+  .import-zone {
+    border: 2px dashed var(--border); border-radius: var(--radius);
+    padding: 24px; text-align: center; cursor: pointer; transition: all 0.2s;
+    color: var(--muted); font-size: 13px;
+  }
+  .import-zone:hover, .import-zone.dragover { border-color: var(--accent); color: var(--accent); background: rgba(124,58,237,0.04); }
+  .import-zone .icon { font-size: 36px; margin-bottom: 8px; }
+
+  .civitai-note {
+    background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.3);
+    border-radius: 8px; padding: 10px 14px; font-size: 12px; color: var(--text);
+    margin-bottom: 16px;
+  }
+
+  /* ─── Training Studio ─── */
+  .concept-type-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 10px; margin-bottom: 20px; }
+  .concept-type-card { border: 2px solid var(--border); border-radius: var(--radius); padding: 14px 10px; text-align: center; cursor: pointer; transition: all 0.2s; background: var(--panel); }
+  .concept-type-card:hover { border-color: var(--accent); background: rgba(124,58,237,0.06); transform: translateY(-2px); }
+  .concept-type-card.selected { border-color: var(--accent); background: rgba(124,58,237,0.12); box-shadow: 0 0 0 2px var(--accent); }
+  .concept-type-card .ct-icon { font-size: 30px; margin-bottom: 6px; }
+  .concept-type-card .ct-label { font-size: 13px; font-weight: 800; color: var(--text); }
+  .concept-type-card .ct-desc { font-size: 10px; color: var(--muted); margin-top: 2px; line-height: 1.3; }
+  .wizard-step { border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 10px; overflow: hidden; }
+  .wizard-step-header { display: flex; align-items: center; gap: 10px; padding: 12px 16px; background: var(--panel); cursor: pointer; border-bottom: 1px solid transparent; transition: all 0.15s; user-select: none; }
+  .wizard-step.open .wizard-step-header { border-bottom-color: var(--border); background: var(--panel2); }
+  .wizard-step-header:hover { background: var(--panel2); }
+  .step-num { width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .step-num.done { background: var(--success); }
+  .step-title { font-weight: 800; font-size: 14px; flex: 1; }
+  .step-summary { font-size: 12px; color: var(--muted); }
+  .step-chevron { color: var(--muted); transition: transform 0.2s; font-size: 16px; }
+  .wizard-step.open .step-chevron { transform: rotate(90deg); }
+  .wizard-step-body { padding: 16px; display: none; }
+  .wizard-step.open .wizard-step-body { display: block; }
+  .train-img-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 8px; margin: 12px 0; max-height: 260px; overflow-y: auto; }
+  .train-img-cell { aspect-ratio: 1; border-radius: 8px; overflow: hidden; border: 2px solid var(--border); position: relative; background: var(--panel2); cursor: pointer; transition: border-color 0.15s; }
+  .train-img-cell:hover { border-color: var(--danger); }
+  .train-img-cell img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .train-img-cell .del-x { position: absolute; top: 3px; right: 3px; background: rgba(239,68,68,0.9); color: #fff; border: none; width: 18px; height: 18px; border-radius: 50%; font-size: 10px; font-weight: 800; display: none; align-items: center; justify-content: center; cursor: pointer; line-height: 1; }
+  .train-img-cell:hover .del-x { display: flex; }
+  .train-img-add { aspect-ratio: 1; border-radius: 8px; border: 2px dashed var(--border); background: var(--panel); display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; font-size: 11px; color: var(--muted); gap: 4px; transition: all 0.15s; }
+  .train-img-add:hover { border-color: var(--accent); color: var(--accent); }
+  .img-count-badge { font-size: 11px; font-weight: 800; padding: 3px 10px; border-radius: 20px; display: inline-block; margin-top: 6px; }
+  .count-bad { background: rgba(239,68,68,0.15); color: var(--danger); }
+  .count-ok { background: rgba(245,158,11,0.15); color: var(--accent2); }
+  .count-good { background: rgba(16,185,129,0.15); color: var(--success); }
+  .method-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin-bottom: 12px; }
+  .method-card { border: 2px solid var(--border); border-radius: 10px; padding: 12px; cursor: pointer; transition: all 0.15s; background: var(--panel); }
+  .method-card:hover { border-color: var(--accent); }
+  .method-card.selected { border-color: var(--accent); background: rgba(124,58,237,0.08); }
+  .method-card .m-name { font-weight: 800; font-size: 13px; margin-bottom: 2px; }
+  .method-card .m-desc { font-size: 11px; color: var(--muted); line-height: 1.4; }
+  .method-card .m-tags { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 6px; }
+  .method-card .m-tag { font-size: 9px; font-weight: 800; padding: 2px 5px; border-radius: 4px; background: var(--panel2); color: var(--muted); text-transform: uppercase; }
+  .tips-panel { background: rgba(124,58,237,0.06); border: 1px solid rgba(124,58,237,0.2); border-radius: 8px; padding: 10px 14px; font-size: 12px; color: var(--text); }
+  .tips-panel ul { margin: 6px 0 0 16px; }
+  .tips-panel li { margin-bottom: 4px; }
+  .job-card { border: 2px solid var(--border); border-radius: var(--radius); padding: 14px; margin-bottom: 10px; background: var(--panel); transition: border-color 0.2s; }
+  .job-card.running { border-color: var(--accent2); }
+  .job-card.completed { border-color: var(--success); }
+  .job-card.failed { border-color: var(--danger); }
+  .job-card.cancelled { opacity: 0.6; }
+  .job-header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .job-type-icon { font-size: 20px; }
+  .job-info { flex: 1; }
+  .job-name { font-weight: 800; font-size: 14px; }
+  .job-meta { font-size: 11px; color: var(--muted); }
+  .job-status-pill { font-size: 11px; font-weight: 800; padding: 3px 10px; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .pill-running { background: rgba(245,158,11,0.15); color: var(--accent2); }
+  .pill-completed { background: rgba(16,185,129,0.15); color: var(--success); }
+  .pill-failed { background: rgba(239,68,68,0.15); color: var(--danger); }
+  .pill-queued { background: rgba(124,58,237,0.15); color: var(--accent); }
+  .pill-cancelled { background: var(--panel2); color: var(--muted); }
+  .job-progress-bar { background: var(--panel2); border-radius: 20px; height: 6px; overflow: hidden; margin: 6px 0; }
+  .job-progress-fill { height: 100%; border-radius: 20px; background: linear-gradient(90deg, var(--accent), var(--accent3)); transition: width 0.5s; }
+  .job-progress-fill.done { background: var(--success); }
+  .job-progress-fill.fail { background: var(--danger); }
+  .job-log { background: var(--ink); border-radius: 8px; padding: 10px; font-family: monospace; font-size: 11px; color: rgba(255,255,255,0.75); max-height: 110px; overflow-y: auto; margin-top: 8px; display: none; }
+  .job-card.expanded .job-log { display: block; }
+  .job-actions { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  .concept-library-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 10px; }
+  .concept-card { border: 2px solid var(--border); border-radius: var(--radius); padding: 12px; background: var(--panel); position: relative; transition: all 0.2s; }
+  .concept-card:hover { border-color: var(--accent); }
+  .concept-card .cc-type { font-size: 22px; margin-bottom: 4px; }
+  .concept-card .cc-name { font-weight: 800; font-size: 13px; }
+  .concept-card .cc-trigger { font-family: monospace; font-size: 11px; background: var(--ink); color: var(--accent2); padding: 2px 6px; border-radius: 4px; display: inline-block; margin: 4px 0; }
+  .concept-card .cc-meta { font-size: 11px; color: var(--muted); margin-top: 4px; }
+  .concept-card .cc-previews { display: flex; gap: 4px; margin-top: 8px; flex-wrap: wrap; }
+  .concept-card .cc-preview { width: 48px; height: 48px; border-radius: 4px; object-fit: cover; border: 1px solid var(--border); }
+  .concept-card .cc-actions { display: flex; gap: 6px; margin-top: 8px; }
+  .adv-toggle { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--muted); cursor: pointer; padding: 6px 0; user-select: none; }
+  .adv-toggle:hover { color: var(--accent); }
+  .adv-body { display: none; }
+  .adv-body.open { display: block; }
+  .hp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+  .hp-field label { font-size: 11px; font-weight: 700; color: var(--muted); display: block; margin-bottom: 3px; }
+  .loss-chip { font-family: monospace; font-size: 11px; background: var(--panel2); padding: 2px 6px; border-radius: 4px; color: var(--muted); }
+
+  #app { grid-template-columns: 240px 1fr 300px; }
+  --sidebar: 240px;
+  }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<header id="header">
+  <div class="logo">⚡ Webtoon<span>Studio</span></div>
+  <nav id="header-nav">
+    <button class="nav-btn active" onclick="showView('studio')">Studio</button>
+    <a href="/train" class="nav-btn" style="text-decoration:none;display:flex;align-items:center">🧠 Training</a>
+    <button class="nav-btn" onclick="showView('gallery')">Gallery</button>
+    <button class="nav-btn" onclick="showView('characters')">Characters</button>
+    <button class="nav-btn" onclick="openModels()">🗂 Models</button>
+    <button class="nav-btn" onclick="openSettings()">Settings</button>
+  </nav>
+  <div id="status-badge" class="status-demo">Demo Mode</div>
+</header>
+
+<!-- Main App -->
+<div id="app">
+
+  <!-- Left Sidebar -->
+  <div id="sidebar">
+    <div class="sidebar-tabs">
+      <button class="sidebar-tab active" onclick="switchSidebarTab('assets')">Assets</button>
+      <button class="sidebar-tab" onclick="switchSidebarTab('scene')">Scene</button>
+      <button class="sidebar-tab" onclick="switchSidebarTab('chars')">Chars</button>
+    </div>
+
+    <!-- Assets Tab -->
+    <div id="tab-assets" class="sidebar-content">
+      <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:rgba(255,255,255,0.3);margin-bottom:8px">Backgrounds</div>
+      <button class="add-asset-btn" onclick="uploadAsset('background')">
+        <span>🖼</span> Add Background
+      </button>
+      <div id="bg-list"></div>
+
+      <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:rgba(255,255,255,0.3);margin-bottom:8px;margin-top:4px">Characters</div>
+      <button class="add-asset-btn" onclick="uploadAsset('character')">
+        <span>👤</span> Add Character
+      </button>
+      <div id="char-sprite-list"></div>
+
+      <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:rgba(255,255,255,0.3);margin-bottom:8px;margin-top:4px">Items & Props</div>
+      <button class="add-asset-btn" onclick="uploadAsset('item')">
+        <span>📦</span> Add Item/Prop
+      </button>
+      <div id="item-list"></div>
+    </div>
+
+    <!-- Scene Elements Tab -->
+    <div id="tab-scene" class="sidebar-content" style="display:none">
+      <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:rgba(255,255,255,0.3);margin-bottom:8px">Scene Elements</div>
+      <div id="scene-el-list">
+        <div style="color:rgba(255,255,255,0.3);font-size:12px;text-align:center;padding:20px">
+          No elements added yet.<br>Drag assets onto the canvas.
+        </div>
+      </div>
+    </div>
+
+    <!-- Characters Tab -->
+    <div id="tab-chars" class="sidebar-content" style="display:none">
+      <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:rgba(255,255,255,0.3);margin-bottom:8px">AI Characters</div>
+      <button class="add-asset-btn" onclick="openCharacterModal()">
+        <span>✨</span> Create Character
+      </button>
+      <div id="ai-char-list"></div>
+    </div>
+  </div>
+
+  <!-- Canvas -->
+  <div id="canvas-area">
+    <div id="canvas-toolbar">
+      <div class="tool-group">
+        <button class="tool-btn active" id="mode-compose" onclick="setGenMode('compose')">🎨 Compose</button>
+        <button class="tool-btn" id="mode-generate" onclick="setGenMode('generate')">🤖 AI Generate</button>
+        <button class="tool-btn" id="mode-hybrid" onclick="setGenMode('hybrid')">⚗️ Hybrid</button>
+      </div>
+      <div class="tool-group">
+        <button class="tool-btn" onclick="clearScene()">🗑 Clear</button>
+        <button class="tool-btn" onclick="saveProject()">💾 Save</button>
+        <button class="tool-btn" onclick="loadProjectModal()">📂 Load</button>
+      </div>
+      <div class="tool-group" style="margin-left:auto">
+        <button class="tool-btn generate-btn" onclick="generateScene()">⚡ GENERATE SCENE</button>
+      </div>
+    </div>
+
+    <div id="canvas-wrapper">
+      <div id="scene-canvas-container">
+        <canvas id="scene-canvas" width="512" height="768"></canvas>
+        <canvas id="overlay-canvas" width="512" height="768"></canvas>
+        <div class="drop-indicator" id="drop-indicator">DROP HERE</div>
+        <div id="empty-canvas">
+          <div class="empty-icon">🎌</div>
+          <div class="empty-text">Drop Assets or Generate</div>
+        </div>
+      </div>
+      <!-- Generation result info bar -->
+      <div id="gen-result-bar" style="display:none;margin-top:8px;padding:7px 12px;background:var(--panel2);border:1.5px solid var(--border);border-radius:8px;font-size:11px;color:var(--muted);line-height:1.7;font-family:monospace">
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Panel -->
+  <div id="right-panel">
+    <div id="right-panel-scroll">
+
+      <!-- Prompt -->
+      <div class="panel-section">
+        <h3>Scene Prompt</h3>
+        <textarea id="prompt-input" rows="4" placeholder="Two students walking toward the school entrance at sunset, autumn leaves falling, dramatic lighting..."></textarea>
+        <div style="margin-top:8px">
+          <label style="font-size:11px;color:var(--muted);font-weight:700;display:block;margin-bottom:4px">Active Characters</label>
+          <div id="active-chars-chips"></div>
+        </div>
+      </div>
+
+      <!-- Negative Prompt -->
+      <div class="panel-section">
+        <h3>Negative Prompt</h3>
+        <div id="neg-base-display" style="
+          background: var(--panel2);
+          border: 1.5px solid var(--border);
+          border-bottom: none;
+          border-radius: var(--radius) var(--radius) 0 0;
+          padding: 6px 10px;
+          font-size: 11px;
+          color: var(--muted);
+          line-height: 1.5;
+          font-style: italic;
+          user-select: none;
+        ">
+          <span style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.5px;color:var(--muted);font-style:normal">🔒 Always included: </span>
+          <span id="neg-base-text">realistic photo, 3d render, blurry, ugly, distorted…</span>
+        </div>
+        <textarea id="neg-prompt-input" rows="2"
+          placeholder="Add more: bad hands, extra fingers, text…"
+          style="border-top-left-radius:0;border-top-right-radius:0;resize:vertical"
+        ></textarea>
+        <div style="font-size:10px;color:var(--muted);margin-top:4px">Your additions are appended to the base. Edit the base in ⚙ Settings.</div>
+      </div>
+
+      <!-- Generation Settings -->
+      <div class="panel-section">
+        <h3>Generation Settings</h3>
+
+        <!-- Model selector -->
+        <div class="field-row" style="align-items:flex-start;gap:6px;margin-bottom:10px">
+          <label style="padding-top:6px">Model</label>
+          <div style="flex:1">
+            <select id="gen-model-select" style="width:100%" onchange="onGenModelChange()">
+              <option value="">⏳ Loading models…</option>
+            </select>
+            <div id="gen-model-status" style="font-size:10px;color:var(--muted);margin-top:3px"></div>
+          </div>
+        </div>
+
+        <!-- Sampler -->
+        <div class="field-row">
+          <label>Sampler</label>
+          <select id="sampler-select" style="flex:1">
+            <option value="euler_a">Euler a  ⭐</option>
+          </select>
+        </div>
+
+        <!-- Steps -->
+        <div class="slider-row">
+          <label><span>Steps</span><span id="steps-val">25</span></label>
+          <input type="range" min="1" max="150" value="25" id="steps-slider" oninput="document.getElementById('steps-val').textContent=this.value">
+        </div>
+
+        <!-- CFG Scale -->
+        <div class="slider-row">
+          <label><span>CFG Scale</span><span id="guidance-val">7.0</span></label>
+          <input type="range" min="1" max="30" step="0.5" value="7" id="guidance-slider" oninput="document.getElementById('guidance-val').textContent=this.value">
+        </div>
+
+        <!-- CLIP Skip -->
+        <div class="field-row" style="align-items:center">
+          <label>CLIP Skip</label>
+          <div style="flex:1;display:flex;align-items:center;gap:8px">
+            <input type="range" min="1" max="12" step="1" value="1" id="clip-skip-slider"
+              style="flex:1" oninput="document.getElementById('clip-skip-val').textContent=this.value">
+            <span id="clip-skip-val" style="min-width:18px;text-align:right;font-weight:800">1</span>
+          </div>
+        </div>
+        <div style="font-size:10px;color:var(--muted);margin-bottom:8px;margin-top:-4px">
+          1 = no skip (default). 2 = common for anime/webtoon models.
+        </div>
+
+        <!-- Img2Img / Reference Strength -->
+        <div class="slider-row">
+          <label><span>Ref Strength</span><span id="strength-val">0.75</span></label>
+          <input type="range" min="0.1" max="1.0" step="0.05" value="0.75" id="strength-slider"
+            oninput="document.getElementById('strength-val').textContent=this.value;updateStrengthHint(this.value)">
+        </div>
+        <div id="strength-hint" style="font-size:10px;color:var(--muted);margin-bottom:6px;margin-top:-4px">
+          0.75 — balanced guidance + creativity
+        </div>
+
+        <!-- Composition Influence -->
+        <div class="slider-row">
+          <label><span>Composition Influence</span><span id="comp-strength-val">0.55</span></label>
+          <input type="range" min="0.05" max="0.95" step="0.05" value="0.55" id="comp-strength-slider"
+            oninput="document.getElementById('comp-strength-val').textContent=this.value">
+        </div>
+        <div style="font-size:10px;color:var(--muted);margin-bottom:6px;margin-top:-4px">
+          How strongly bg/character layout guides AI generation.
+          <b>Low</b> = layout preserved · <b>High</b> = model ignores layout.
+          Only active when images are present in Generate mode.
+        </div>
+
+        <!-- Seed -->
+        <div class="field-row" style="gap:6px">
+          <label>Seed</label>
+          <input type="number" id="seed-input" value="-1" style="flex:1" placeholder="-1 = random">
+          <button class="btn btn-secondary" style="padding:4px 8px;font-size:11px" onclick="document.getElementById('seed-input').value=-1" title="Randomise">🎲</button>
+        </div>
+
+        <!-- Size -->
+        <div class="field-row">
+          <label>Size</label>
+          <select id="size-select" style="flex:1" onchange="onGenModelChange()">
+            <option value="512x768">512×768 (Webtoon / SD)</option>
+            <option value="512x512">512×512 (Square / SD)</option>
+            <option value="768x1024">768×1024 (Portrait HD)</option>
+            <option value="640x896">640×896 (Standard)</option>
+            <option value="1024x1024">1024×1024 (SDXL Square)</option>
+            <option value="832x1216">832×1216 (SDXL Portrait)</option>
+          </select>
+        </div>
+
+        <!-- Style suffix -->
+        <div style="margin-top:10px;border-top:1px solid var(--border);padding-top:10px">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+            <input type="checkbox" id="use-style-suffix" style="width:auto" checked>
+            <label for="use-style-suffix" style="margin:0;font-size:12px;font-weight:600">Append style suffix to prompt</label>
+          </div>
+          <textarea id="style-suffix-text" rows="2"
+            style="width:100%;font-size:11px;resize:vertical;background:var(--input-bg);border:1px solid var(--border);color:var(--text);border-radius:4px;padding:4px 6px"
+          >webtoon style, manhwa, Korean comic, cel shaded, clean lines, vibrant colors, flat shading</textarea>
+          <div style="font-size:10px;color:var(--muted);margin-top:2px">Appended to every prompt. Uncheck to send your prompt exactly.</div>
+        </div>
+
+        <!-- Post-process toggle -->
+        <div style="margin-top:10px;border-top:1px solid var(--border);padding-top:10px">
+          <div style="display:flex;align-items:center;gap:8px">
+            <input type="checkbox" id="post-process-toggle" style="width:auto">
+            <label for="post-process-toggle" style="margin:0;font-size:12px;font-weight:600">Webtoon post-process</label>
+          </div>
+          <div style="font-size:10px;color:var(--muted);margin-top:3px">
+            Applies cel-shading, ink edges &amp; saturation boost after generation.
+            <b>Off = raw output (matches ComfyUI).</b>
+          </div>
+        </div>
+      </div>
+
+      <!-- Element Properties (shown when element selected) -->
+      <div class="panel-section" id="element-props" style="display:none">
+        <h3>Element Properties</h3>
+        <div class="slider-row">
+          <label><span>Scale</span><span id="el-scale-val">40%</span></label>
+          <input type="range" min="10" max="100" value="40" id="el-scale" oninput="updateSelectedElement('scale', this.value/100); document.getElementById('el-scale-val').textContent=this.value+'%'">
+        </div>
+        <div class="slider-row">
+          <label><span>X Position</span><span id="el-x-val">50%</span></label>
+          <input type="range" min="0" max="100" value="50" id="el-x" oninput="updateSelectedElement('x', parseInt(this.value)); document.getElementById('el-x-val').textContent=this.value+'%'">
+        </div>
+        <div class="slider-row">
+          <label><span>Y Position</span><span id="el-y-val">60%</span></label>
+          <input type="range" min="0" max="100" value="60" id="el-y" oninput="updateSelectedElement('y', parseInt(this.value)); document.getElementById('el-y-val').textContent=this.value+'%'">
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+          <input type="checkbox" id="el-flip" onchange="updateSelectedElement('flip', this.checked)" style="width:auto">
+          <label for="el-flip" style="font-size:12px;font-weight:700;color:var(--muted);cursor:pointer">Flip Horizontal</label>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <input type="checkbox" id="el-remove-bg" checked onchange="updateSelectedElement('remove_bg', this.checked)" style="width:auto">
+          <label for="el-remove-bg" style="font-size:12px;font-weight:700;color:var(--muted);cursor:pointer">Remove White BG</label>
+        </div>
+      </div>
+
+      <!-- Output Gallery -->
+      <div class="panel-section">
+        <h3>Recent Outputs</h3>
+        <div class="gallery-grid" id="mini-gallery"></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Generation Overlay -->
+<div id="gen-overlay">
+  <div class="gen-card">
+    <div class="gen-title">Generating<span class="dots"></span></div>
+    <div class="gen-sub" id="gen-sub-text">Compositing scene elements</div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar" id="gen-progress-bar"></div>
+    </div>
+    <div class="gen-steps" id="gen-steps-text">Preparing...</div>
+  </div>
+</div>
+
+<!-- Character Modal -->
+<div class="modal-backdrop" id="char-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="char-modal-title">✨ New Character</div>
+      <button class="close-btn" onclick="closeModal('char-modal')">✕</button>
+    </div>
+
+    <input type="hidden" id="char-edit-id">
+
+    <div style="display:grid;gap:12px">
+      <div>
+        <label class="settings-row">
+          <span style="font-size:12px;font-weight:700;color:var(--muted)">Character Name</span>
+          <input type="text" id="char-name" placeholder="e.g. Hana Yuki">
+        </label>
+      </div>
+      <div>
+        <label class="settings-row">
+          <span style="font-size:12px;font-weight:700;color:var(--muted)">Trigger Word (for AI generation)</span>
+          <input type="text" id="char-trigger" placeholder="e.g. hana_yuki_girl">
+        </label>
+      </div>
+      <div>
+        <label class="settings-row">
+          <span style="font-size:12px;font-weight:700;color:var(--muted)">Description</span>
+          <textarea id="char-desc" rows="2" placeholder="e.g. teenage girl, long black hair, school uniform, large expressive eyes"></textarea>
+        </label>
+      </div>
+      <div>
+        <label class="settings-row">
+          <span style="font-size:12px;font-weight:700;color:var(--muted)">Style Prompt (appended during generation)</span>
+          <textarea id="char-style" rows="2" placeholder="e.g. 1girl, black hair, purple eyes, school uniform, webtoon style"></textarea>
+        </label>
+      </div>
+    </div>
+
+    <!-- Training Images -->
+    <div style="margin-top:16px">
+      <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:8px">
+        Training Images <span style="color:var(--accent);font-size:11px">(Min 3, recommend 10–15 for best results)</span>
+      </div>
+      <div class="training-images-grid" id="training-imgs-grid">
+        <div class="upload-thumb" onclick="uploadTrainingImage()">
+          <span style="font-size:24px">+</span>
+          <span>Add Image</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Training Status -->
+    <div id="training-section" style="display:none;margin-top:16px">
+      <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px">Training Progress</div>
+      <div class="training-progress-bar">
+        <div class="training-progress-fill" id="training-progress-fill"></div>
+      </div>
+      <div class="training-log" id="training-log"></div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="saveCharacter()">💾 Save Character</button>
+      <button class="btn btn-accent" id="train-btn" onclick="startTraining()" style="display:none">🧠 Train Character</button>
+      <button class="btn btn-secondary" onclick="closeModal('char-modal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Settings Modal -->
+<div class="modal-backdrop" id="settings-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">⚙️ Settings</div>
+      <button class="close-btn" onclick="closeModal('settings-modal')">✕</button>
+    </div>
+
+    <div class="settings-grid">
+      <div class="settings-row">
+        <label>Hugging Face Token (optional, for private models)</label>
+        <input type="password" id="s-hf-token" placeholder="hf_...">
+      </div>
+      <div class="settings-row">
+        <label>Model ID (Hugging Face)</label>
+        <select id="s-model-id">
+          <option value="Linaqruf/anything-v3-1">Anything V3.1 (Anime/Webtoon)</option>
+          <option value="gsdf/Counterfeit-V2.5">Counterfeit V2.5 (Anime)</option>
+          <option value="hakurei/waifu-diffusion">Waifu Diffusion (Anime)</option>
+          <option value="Ojimi/anime-pastel-dream">Anime Pastel Dream</option>
+          <option value="stablediffusionapi/anything-v5">Anything V5</option>
+          <option value="runwayml/stable-diffusion-v1-5">SD 1.5 (General)</option>
+          <option value="custom">Custom (enter below)</option>
+        </select>
+        <input type="text" id="s-model-custom" placeholder="Enter custom model ID..." style="margin-top:6px;display:none">
+      </div>
+      <div class="settings-row">
+        <label>Default Steps</label>
+        <input type="number" id="s-steps" min="10" max="100" value="25">
+      </div>
+      <div class="settings-row">
+        <label>Default Guidance Scale</label>
+        <input type="number" id="s-guidance" min="1" max="20" step="0.5" value="7.5">
+      </div>
+      <div class="settings-row">
+        <label>Webtoon Style Suffix (appended to all prompts)</label>
+        <textarea id="s-style-suffix" rows="3"></textarea>
+      </div>
+      <div class="settings-row">
+        <label>🔒 Permanent Negative Prompt (always appended — user additions come after)</label>
+        <textarea id="s-default-negative" rows="3"></textarea>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <input type="checkbox" id="s-use-gpu" checked style="width:auto">
+        <label for="s-use-gpu" style="font-size:12px;font-weight:700;color:var(--muted)">Use GPU (CUDA) if available</label>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="saveSettings()">💾 Save Settings</button>
+      <button class="btn btn-secondary" onclick="closeModal('settings-modal')">Cancel</button>
+    </div>
+
+    <div style="margin-top:20px;padding:12px;background:var(--panel);border-radius:8px;font-size:12px;color:var(--muted)">
+      <strong>Setup Instructions:</strong><br>
+      1. Install Python deps: <code>pip install flask pillow numpy diffusers torch transformers accelerate</code><br>
+      2. Optional: <code>pip install xformers</code> for faster GPU inference<br>
+      3. First generation will download the model (~2–4GB)<br>
+      4. GPU strongly recommended for practical generation speeds
+    </div>
+  </div>
+</div>
+
+<!-- Load Project Modal -->
+<div class="modal-backdrop" id="load-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">📂 Load Project</div>
+      <button class="close-btn" onclick="closeModal('load-modal')">✕</button>
+    </div>
+    <div id="projects-list"></div>
+  </div>
+</div>
+
+<!-- Training Studio Modal -->
+<div class="modal-backdrop" id="training-modal">
+  <div class="modal" style="max-width:960px;width:96vw;max-height:90vh;overflow-y:auto">
+    <div class="modal-header">
+      <div class="modal-title">🧠 Training Studio</div>
+      <button class="close-btn" onclick="closeModal('training-modal')">✕</button>
+    </div>
+
+    <div class="model-tabs" id="training-tabs">
+      <button class="model-tab active" onclick="switchTrainingTab('new', event)">✨ New Training</button>
+      <button class="model-tab" onclick="switchTrainingTab('jobs', event)">⚙️ Jobs <span id="running-jobs-badge" style="display:none;background:var(--accent2);color:var(--ink);padding:1px 6px;border-radius:10px;font-size:10px;margin-left:4px"></span></button>
+      <button class="model-tab" onclick="switchTrainingTab('library', event)">📚 Concept Library</button>
+    </div>
+
+    <!-- ── NEW TRAINING TAB ── -->
+    <div id="ttab-new">
+
+      <!-- Step 1: Concept Type -->
+      <div class="wizard-step open" id="wstep-1">
+        <div class="wizard-step-header" onclick="toggleWizardStep(1)">
+          <div class="step-num" id="snum-1">1</div>
+          <div class="step-title">Choose Concept Type</div>
+          <div class="step-summary" id="ssum-1">What are you training?</div>
+          <div class="step-chevron">›</div>
+        </div>
+        <div class="wizard-step-body">
+          <div class="concept-type-grid" id="concept-type-grid">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 2: Upload Images -->
+      <div class="wizard-step" id="wstep-2">
+        <div class="wizard-step-header" onclick="toggleWizardStep(2)">
+          <div class="step-num" id="snum-2">2</div>
+          <div class="step-title">Upload Training Images</div>
+          <div class="step-summary" id="ssum-2">0 images uploaded</div>
+          <div class="step-chevron">›</div>
+        </div>
+        <div class="wizard-step-body">
+          <div id="tips-box" class="tips-panel" style="margin-bottom:12px">
+            <strong>💡 Tips</strong>
+            <ul id="tips-list"></ul>
+          </div>
+          <!-- Drop zone -->
+          <div class="train-img-add" style="height:60px;border-radius:10px;margin-bottom:10px;flex-direction:row;gap:10px;font-size:13px;font-weight:700"
+               onclick="document.getElementById('train-file-input').click()"
+               ondragover="event.preventDefault();this.style.borderColor='var(--accent)'"
+               ondragleave="this.style.borderColor=''"
+               ondrop="handleTrainImageDrop(event)">
+            <span style="font-size:24px">📂</span>
+            <span>Drop images here or click to browse</span>
+          </div>
+          <input type="file" id="train-file-input" accept="image/*" multiple style="display:none" onchange="handleTrainFileSelect(this)">
+          <div class="train-img-grid" id="train-img-grid">
+            <!-- Populated by JS -->
+          </div>
+          <div id="img-count-info" style="margin-top:4px;font-size:12px;color:var(--muted)">Upload reference images above</div>
+        </div>
+      </div>
+
+      <!-- Step 3: Name & Trigger -->
+      <div class="wizard-step" id="wstep-3">
+        <div class="wizard-step-header" onclick="toggleWizardStep(3)">
+          <div class="step-num" id="snum-3">3</div>
+          <div class="step-title">Name & Trigger Word</div>
+          <div class="step-summary" id="ssum-3">Set identity</div>
+          <div class="step-chevron">›</div>
+        </div>
+        <div class="wizard-step-body">
+          <div style="display:grid;gap:12px">
+            <div class="settings-row">
+              <label>Concept Name <span style="color:var(--muted);font-weight:400">(display label)</span></label>
+              <input type="text" id="tr-name" placeholder="e.g. Hana Yuki, Katana Sword, Forest Path" oninput="autoTrigger()">
+            </div>
+            <div class="settings-row">
+              <label>Trigger Word <span style="color:var(--muted);font-weight:400">(used in prompts — no spaces)</span></label>
+              <input type="text" id="tr-trigger" placeholder="e.g. hana_yuki_char" oninput="updateStep3Summary()">
+              <div style="font-size:11px;color:var(--muted);margin-top:4px">
+                Use this word in your scene prompts to activate this concept: <code style="background:var(--ink);color:var(--accent2);padding:2px 5px;border-radius:3px" id="trigger-preview">your_trigger</code>
+              </div>
+            </div>
+            <div class="settings-row">
+              <label>Description <span style="color:var(--muted);font-weight:400">(optional — helps initialise the embedding)</span></label>
+              <textarea id="tr-desc" rows="2" placeholder="e.g. teenage girl with long black hair, school uniform, large expressive eyes"></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 4: Training Method -->
+      <div class="wizard-step" id="wstep-4">
+        <div class="wizard-step-header" onclick="toggleWizardStep(4)">
+          <div class="step-num" id="snum-4">4</div>
+          <div class="step-title">Training Method</div>
+          <div class="step-summary" id="ssum-4">LoRA recommended</div>
+          <div class="step-chevron">›</div>
+        </div>
+        <div class="wizard-step-body">
+          <div class="method-grid" id="method-grid">
+            <div class="method-card selected" onclick="selectMethod('lora', this)">
+              <div class="m-name">⚡ LoRA</div>
+              <div class="m-desc">Low-Rank Adaptation. Small file, fast training, easy to share. Recommended for most use cases.</div>
+              <div class="m-tags">
+                <span class="m-tag">~5–20 MB</span>
+                <span class="m-tag">Stackable</span>
+                <span class="m-tag">Fast</span>
+              </div>
+            </div>
+            <div class="method-card" onclick="selectMethod('ti', this)">
+              <div class="m-name">🔤 Textual Inv.</div>
+              <div class="m-desc">Trains a new text token. Lightest file, slowest to converge. Good for styles with few images.</div>
+              <div class="m-tags">
+                <span class="m-tag">~10 KB</span>
+                <span class="m-tag">Token-based</span>
+                <span class="m-tag">Minimal</span>
+              </div>
+            </div>
+            <div class="method-card" onclick="selectMethod('dreambooth', this)">
+              <div class="m-name">🔥 DreamBooth</div>
+              <div class="m-desc">Fine-tunes the full UNet + text encoder. Highest fidelity. Requires more GPU VRAM and time.</div>
+              <div class="m-tags">
+                <span class="m-tag">~2–4 GB</span>
+                <span class="m-tag">High Fidelity</span>
+                <span class="m-tag">Slow</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Prior preservation toggle (DreamBooth) -->
+          <div id="prior-pres-section" style="display:none;background:var(--panel);border-radius:8px;padding:12px;border:1px solid var(--border)">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+              <input type="checkbox" id="tr-prior" style="width:auto" onchange="document.getElementById('prior-detail').style.display=this.checked?'':'none'">
+              <label for="tr-prior" style="font-size:13px;font-weight:700;cursor:pointer">Enable Prior Preservation Loss</label>
+            </div>
+            <div style="font-size:11px;color:var(--muted)">Generates class images to prevent overfitting. Recommended if you have fewer than 10 training images.</div>
+            <div id="prior-detail" style="display:none;margin-top:8px">
+              <div class="field-row">
+                <label>Class images</label>
+                <input type="number" id="tr-num-class" value="20" min="5" max="100" style="width:80px">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 5: Advanced Settings -->
+      <div class="wizard-step" id="wstep-5">
+        <div class="wizard-step-header" onclick="toggleWizardStep(5)">
+          <div class="step-num" id="snum-5">5</div>
+          <div class="step-title">Advanced Settings</div>
+          <div class="step-summary" id="ssum-5">Steps, LR, augmentation</div>
+          <div class="step-chevron">›</div>
+        </div>
+        <div class="wizard-step-body">
+          <div class="hp-grid">
+            <div class="hp-field">
+              <label>Training Steps</label>
+              <input type="number" id="tr-steps" value="1000" min="100" max="5000" step="100">
+            </div>
+            <div class="hp-field">
+              <label>Learning Rate</label>
+              <input type="number" id="tr-lr" value="0.0001" min="0.000001" max="0.01" step="0.000001">
+            </div>
+            <div class="hp-field">
+              <label>LoRA Rank <span style="color:var(--muted);font-weight:400">(higher = more capacity)</span></label>
+              <select id="tr-rank">
+                <option value="4">4 — Minimal</option>
+                <option value="8">8 — Light</option>
+                <option value="16" selected>16 — Standard</option>
+                <option value="32">32 — Style / Complex</option>
+                <option value="64">64 — Maximum</option>
+              </select>
+            </div>
+            <div class="hp-field">
+              <label>Resolution</label>
+              <select id="tr-resolution">
+                <option value="512" selected>512 × 512</option>
+                <option value="768">768 × 768</option>
+              </select>
+            </div>
+            <div class="hp-field">
+              <label>Batch Size</label>
+              <select id="tr-batch">
+                <option value="1" selected>1 (Low VRAM)</option>
+                <option value="2">2 (8 GB+)</option>
+                <option value="4">4 (16 GB+)</option>
+              </select>
+            </div>
+            <div class="hp-field">
+              <label>Gradient Accumulation</label>
+              <select id="tr-accum">
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="4" selected>4</option>
+                <option value="8">8</option>
+              </select>
+            </div>
+            <div class="hp-field">
+              <label>Save Checkpoint Every</label>
+              <input type="number" id="tr-save-every" value="250" min="50" max="2000" step="50">
+            </div>
+            <div class="hp-field">
+              <label>Seed</label>
+              <input type="number" id="tr-seed" value="42">
+            </div>
+          </div>
+
+          <div style="margin-top:14px;font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px">Augmentation</div>
+          <div style="display:flex;gap:16px;flex-wrap:wrap">
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px">
+              <input type="checkbox" id="tr-aug-flip" checked style="width:auto"> Horizontal Flip
+            </label>
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px">
+              <input type="checkbox" id="tr-aug-crop" checked style="width:auto"> Random Crop
+            </label>
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px">
+              <input type="checkbox" id="tr-aug-color" style="width:auto"> Color Jitter
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Launch button -->
+      <div style="padding:16px 0;display:flex;gap:12px;align-items:center">
+        <button class="btn btn-primary" style="font-size:15px;padding:12px 28px" onclick="launchTraining()">
+          🚀 Start Training
+        </button>
+        <div style="font-size:12px;color:var(--muted)" id="train-launch-status">Fill in all steps above, then launch.</div>
+      </div>
+
+      <div style="padding:12px;background:var(--panel);border-radius:8px;font-size:12px;color:var(--muted);margin-top:4px">
+        <strong>Requirements:</strong> <code>pip install torch diffusers transformers torchvision accelerate safetensors</code><br>
+        GPU strongly recommended. CPU training is possible but very slow (hours per run).<br>
+        <strong>Without GPU:</strong> training saves a config stub — install deps and retrain for actual weights.
+      </div>
+    </div>
+
+    <!-- ── JOBS TAB ── -->
+    <div id="ttab-jobs" style="display:none">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <p style="font-size:12px;color:var(--muted)">Active and completed training runs. Click a job to expand logs.</p>
+        <button class="btn btn-sm btn-secondary" onclick="loadTrainingJobs()">↻ Refresh</button>
+      </div>
+      <div id="training-jobs-list">
+        <div style="color:var(--muted);text-align:center;padding:20px">Loading jobs...</div>
+      </div>
+    </div>
+
+    <!-- ── CONCEPT LIBRARY TAB ── -->
+    <div id="ttab-library" style="display:none">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <p style="font-size:12px;color:var(--muted)">All trained concepts. Use trigger words in the Studio prompt to activate them.</p>
+        <button class="btn btn-sm btn-secondary" onclick="loadConceptLibrary()">↻ Refresh</button>
+      </div>
+      <div class="concept-library-grid" id="concept-library-grid">
+        <div style="color:var(--muted);font-size:13px;grid-column:span 3">Loading concepts...</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Model Manager Modal -->
+<div class="modal-backdrop" id="models-modal">
+  <div class="modal" style="max-width:860px;width:95vw">
+    <div class="modal-header">
+      <div class="modal-title">🗂 Model Manager</div>
+      <button class="close-btn" onclick="closeModal('models-modal')">✕</button>
+    </div>
+
+    <!-- Disk usage bar -->
+    <div id="disk-summary" style="margin-bottom:16px;padding:12px;background:var(--panel);border-radius:10px">
+      <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:4px">
+        <span>Disk Usage</span><span id="disk-used-label">— GB used</span>
+      </div>
+      <div class="disk-bar-wrap"><div class="disk-bar" id="disk-bar" style="width:0%"></div></div>
+      <div style="font-size:11px;color:var(--muted);margin-top:4px" id="disk-detail">Loading...</div>
+    </div>
+
+    <div class="model-tabs">
+      <button class="model-tab active" onclick="switchModelTab('catalogue')">📚 Catalogue</button>
+      <button class="model-tab" onclick="switchModelTab('local')">💾 My Models</button>
+      <button class="model-tab" onclick="switchModelTab('download')">⬇️ Download / URL</button>
+      <button class="model-tab" onclick="switchModelTab('import')">📂 Import Local</button>
+    </div>
+
+    <!-- Catalogue Tab -->
+    <div id="mtab-catalogue">
+      <p style="font-size:12px;color:var(--muted);margin-bottom:14px">
+        Curated free models optimised for webtoon/manhwa generation. Click Download to save locally, then Activate to use.
+      </p>
+      <div class="model-grid" id="catalogue-grid">
+        <div style="color:var(--muted);font-size:13px;grid-column:span 3">Loading catalogue...</div>
+      </div>
+    </div>
+
+    <!-- Local Models Tab -->
+    <div id="mtab-local" style="display:none">
+      <p style="font-size:12px;color:var(--muted);margin-bottom:14px">
+        Models saved on your machine. The active model is used for all AI generation.
+      </p>
+      <div class="model-grid" id="local-models-grid">
+        <div style="color:var(--muted);font-size:13px">No local models yet.</div>
+      </div>
+    </div>
+
+    <!-- Download by URL Tab -->
+    <div id="mtab-download" style="display:none">
+      <div class="civitai-note">
+        💡 Paste any direct download URL — Hugging Face model repo, CivitAI direct link, or any .safetensors/.ckpt URL.
+        For CivitAI, use the <strong>Download</strong> button link on the model page.
+      </div>
+
+      <div style="display:grid;gap:12px">
+        <div class="settings-row">
+          <label>Download Type</label>
+          <select id="dl-type" onchange="updateDlForm()">
+            <option value="hf">Hugging Face Repo (diffusers format)</option>
+            <option value="url">Direct URL (.safetensors / .ckpt)</option>
+          </select>
+        </div>
+
+        <div id="dl-hf-section">
+          <div class="settings-row">
+            <label>Hugging Face Repo ID</label>
+            <input type="text" id="dl-hf-repo" placeholder="e.g. gsdf/Counterfeit-V2.5">
+          </div>
+        </div>
+
+        <div id="dl-url-section" style="display:none">
+          <div class="settings-row" style="margin-bottom:10px">
+            <label>Download URL</label>
+            <input type="text" id="dl-url" placeholder="https://civitai.com/api/download/models/119057">
+          </div>
+          <div class="settings-row">
+            <label>Filename (optional)</label>
+            <input type="text" id="dl-filename" placeholder="meinamix_v11.safetensors">
+          </div>
+        </div>
+
+        <div class="settings-row">
+          <label>Display Name</label>
+          <input type="text" id="dl-name" placeholder="My Custom Model">
+        </div>
+        <div class="settings-row">
+          <label>Model ID (unique key)</label>
+          <input type="text" id="dl-id" placeholder="auto-generated if empty">
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="startDownload()">⬇️ Start Download</button>
+      </div>
+
+      <!-- Active downloads -->
+      <div style="margin-top:20px">
+        <div style="font-size:12px;font-weight:800;text-transform:uppercase;color:var(--muted);margin-bottom:10px">Active Downloads</div>
+        <div id="active-jobs-list">
+          <div style="color:var(--muted);font-size:12px">No active downloads.</div>
+        </div>
+      </div>
+
+      <div style="margin-top:20px;padding:12px;background:var(--panel);border-radius:8px;font-size:12px;color:var(--muted)">
+        <strong>Popular sources:</strong><br>
+        • <strong>Hugging Face:</strong> <code>gsdf/Counterfeit-V2.5</code>, <code>Linaqruf/anything-v3-1</code><br>
+        • <strong>CivitAI:</strong> Go to any model page → click Download → copy the URL<br>
+        • Models are saved in <code>webtoon-studio/models/</code>
+      </div>
+    </div>
+
+    <!-- Import Local Tab -->
+    <div id="mtab-import" style="display:none">
+
+      <!-- Upload file -->
+      <div style="margin-bottom:20px">
+        <div style="font-size:12px;font-weight:800;color:var(--muted);margin-bottom:8px">Upload a model file (≤200 MB)</div>
+        <div class="import-zone" id="upload-drop-zone"
+             ondragover="event.preventDefault();this.classList.add('dragover')"
+             ondragleave="this.classList.remove('dragover')"
+             ondrop="handleModelFileDrop(event)"
+             onclick="document.getElementById('model-file-input').click()">
+          <div class="icon">📦</div>
+          <div><strong>Drop .safetensors / .ckpt here</strong></div>
+          <div style="font-size:11px;margin-top:4px">or click to browse — for larger files use the path method below</div>
+        </div>
+        <input type="file" id="model-file-input" accept=".safetensors,.ckpt,.bin,.pt" style="display:none" onchange="handleModelFileSelect(this)">
+        <div id="upload-progress" style="display:none;margin-top:10px">
+          <div class="mc-progress-bar"><div class="mc-progress-fill" id="upload-pbar" style="width:0%"></div></div>
+          <div class="mc-progress-text" id="upload-ptext">Uploading...</div>
+        </div>
+      </div>
+
+      <!-- Register by path (large files) -->
+      <div style="margin-bottom:20px">
+        <div style="font-size:12px;font-weight:800;color:var(--muted);margin-bottom:8px">Register by local path (for large models)</div>
+        <p style="font-size:12px;color:var(--muted);margin-bottom:10px">
+          Point to a file or a diffusers model folder already on your machine — no copying needed (or opt to copy into the managed models folder).
+        </p>
+        <div style="display:grid;gap:10px">
+          <div class="settings-row">
+            <label>Path</label>
+            <input type="text" id="import-path" placeholder="/path/to/model.safetensors  or  /path/to/diffusers-folder/">
+          </div>
+          <div class="settings-row">
+            <label>Display Name</label>
+            <input type="text" id="import-name" placeholder="My Local Model">
+          </div>
+          <div style="display:flex;align-items:center;gap:10px">
+            <input type="checkbox" id="import-copy" style="width:auto">
+            <label for="import-copy" style="font-size:12px;font-weight:700;color:var(--muted);cursor:pointer">
+              Copy into managed models folder (uses more disk; safe to then move originals)
+            </label>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="importByPath()">📂 Register Model</button>
+        </div>
+      </div>
+
+      <div style="padding:12px;background:var(--panel);border-radius:8px;font-size:12px;color:var(--muted)">
+        <strong>Common local paths:</strong><br>
+        • Automatic1111: <code>stable-diffusion-webui/models/Stable-diffusion/</code><br>
+        • ComfyUI: <code>ComfyUI/models/checkpoints/</code><br>
+        • Hugging Face cache: <code>~/.cache/huggingface/hub/</code>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<!-- Hidden file inputs -->
+<input type="file" id="file-input-bg" accept="image/*" style="display:none" onchange="handleFileUpload('background', this)">
+<input type="file" id="file-input-char" accept="image/*" style="display:none" onchange="handleFileUpload('character', this)">
+<input type="file" id="file-input-item" accept="image/*" style="display:none" onchange="handleFileUpload('item', this)">
+<input type="file" id="file-input-training" accept="image/*" multiple style="display:none" onchange="handleTrainingUpload(this)">
+
+<script>
+// ──────────────────────────────────────────────────────
+// STATE
+// ──────────────────────────────────────────────────────
+const state = {
+  mode: 'compose', // compose | generate | hybrid
+  assets: {
+    backgrounds: [],
+    characters: [],  // sprite images
+    items: []
+  },
+  sceneElements: [],  // {id, type, name, imageData, x, y, scale, flip, remove_bg, zIndex}
+  background: null,   // {imageData}
+  selectedElementId: null,
+  aiCharacters: [],   // from API
+  activeAiChars: [],  // char IDs to use in generation
+  currentProjectId: null,
+  trainingJobId: null,
+  trainingPollInterval: null
+};
+
+const canvas = document.getElementById('scene-canvas');
+const ctx = canvas.getContext('2d');
+const overlay = document.getElementById('overlay-canvas');
+const octx = overlay.getContext('2d');
+
+// ──────────────────────────────────────────────────────
+// INIT
+// ──────────────────────────────────────────────────────
+async function init() {
+  await checkStatus();
+  await loadBaseNegative();
+  await loadGenModels();
+  await loadSamplers();
+  await loadAiCharacters();
+  await loadGallery();
+  setupCanvasDnd();
+  renderCanvas();
+}
+
+function updateStrengthHint(val) {
+  const v = parseFloat(val);
+  const el = document.getElementById('strength-hint');
+  if (!el) return;
+  let hint;
+  if (v <= 0.35)      hint = `${v} — very close to reference images`;
+  else if (v <= 0.55) hint = `${v} — follows reference layout closely`;
+  else if (v <= 0.70) hint = `${v} — balanced: reference structure + SD style`;
+  else if (v <= 0.85) hint = `${v} — creative, loose reference guidance`;
+  else                hint = `${v} — nearly free generation (txt2img-like)`;
+  el.textContent = hint;
+}
+
+async function loadSamplers() {
+  try {
+    const r = await fetch('/api/samplers');
+    const samplers = await r.json();
+    const sel = document.getElementById('sampler-select');
+    if (!sel) return;
+    sel.innerHTML = samplers.map(s =>
+      `<option value="${s.id}" ${s.id === 'euler_a' ? 'selected' : ''}>${s.label}</option>`
+    ).join('');
+  } catch(e) {
+    console.warn('Could not load samplers', e);
+  }
+}
+
+async function loadBaseNegative() {
+  try {
+    const r = await fetch('/api/settings');
+    const s = await r.json();
+    const base = s.default_negative || 'realistic photo, 3d render, blurry, ugly, distorted';
+    const el = document.getElementById('neg-base-text');
+    if (el) el.textContent = base;
+  } catch(e) {}
+}
+
+async function loadGenModels() {
+  try {
+    const [modelsRes, settingsRes] = await Promise.all([
+      fetch('/api/models/local'),
+      fetch('/api/settings'),
+    ]);
+    const models = await modelsRes.json();
+    const settings = await settingsRes.json();
+    const activeId = settings.model_id || '';
+
+    const sel = document.getElementById('gen-model-select');
+    const ready = models.filter(m => m.status === 'ready' && m.local_path);
+
+    if (!ready.length) {
+      sel.innerHTML = '<option value="">⚠ No local models — download one in Models tab</option>';
+      document.getElementById('gen-model-status').textContent = 'Generation unavailable without a local model.';
+      return;
+    }
+
+    // Store model metadata on select for use in onGenModelChange
+    sel._modelData = {};
+    sel.innerHTML = ready.map(m => {
+      const name = m.name || m.id;
+      const arch = m.arch || 'sd';
+      const archLabel = arch === 'sdxl' ? ' [SDXL]' : ' [SD]';
+      const size = m.disk_size_mb ? ` · ${(m.disk_size_mb/1024).toFixed(1)} GB` : '';
+      const active = m.id === activeId;
+      sel._modelData[m.id] = m;
+      return `<option value="${m.id}" data-arch="${arch}" ${active ? 'selected' : ''}>${active ? '★ ' : ''}${name}${archLabel}${size}</option>`;
+    }).join('');
+
+    onGenModelChange();
+  } catch(e) {
+    console.warn('Could not load gen models', e);
+  }
+}
+
+function onGenModelChange() {
+  const sel = document.getElementById('gen-model-select');
+  const status = document.getElementById('gen-model-status');
+  if (!sel || !status) return;
+  const opt = sel.options[sel.selectedIndex];
+  if (!opt || !opt.value) {
+    status.innerHTML = '<span style="color:var(--danger)">No model selected.</span>';
+    return;
+  }
+
+  const arch = opt.dataset.arch || 'sd';
+  const isSDXL = arch === 'sdxl';
+
+  // Check current canvas size for SDXL warning
+  const sizeVal = document.getElementById('size-select')?.value || '512x768';
+  const [w] = sizeVal.split('x').map(Number);
+  const sdxlSizeMismatch = isSDXL && w < 768;
+
+  let html = `<span style="color:var(--success)">✓ ${opt.value}</span>`;
+  if (isSDXL) {
+    html += ` &nbsp;<span style="background:rgba(124,58,237,0.15);color:var(--accent);font-weight:800;padding:1px 6px;border-radius:4px;font-size:10px">SDXL</span>`;
+  }
+  if (sdxlSizeMismatch) {
+    html += `<br><span style="color:var(--warning,#f59e0b);font-weight:700">⚠ SDXL works best at 1024×1024. Consider selecting a larger size below.</span>`;
+  }
+  status.innerHTML = html;
+}
+
+async function checkStatus() {
+  try {
+    const r = await fetch('/api/status');
+    const data = await r.json();
+    const badge = document.getElementById('status-badge');
+    if (data.sd_available) {
+      badge.textContent = data.gpu ? '🚀 GPU Ready' : '⚙️ CPU Mode';
+      badge.className = 'status-full';
+    } else {
+      badge.textContent = 'Demo Mode';
+      badge.className = 'status-demo';
+    }
+  } catch(e) { console.warn('Status check failed', e); }
+}
+
+// ──────────────────────────────────────────────────────
+// VIEW SWITCHING
+// ──────────────────────────────────────────────────────
+function showView(v) {
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+  // For this SPA, views are just in-place
+  // Could expand to full routing; for now just toast
+  if (v !== 'studio') {
+    toast(`Switch to ${v} view — use the panel below`, 'info');
+  }
+}
+
+function switchSidebarTab(tab) {
+  document.querySelectorAll('.sidebar-tab').forEach(t => t.classList.remove('active'));
+  event.target.classList.add('active');
+  ['assets','scene','chars'].forEach(t => {
+    document.getElementById(`tab-${t}`).style.display = t === tab ? '' : 'none';
+  });
+}
+
+// ──────────────────────────────────────────────────────
+// ASSET UPLOAD
+// ──────────────────────────────────────────────────────
+function uploadAsset(type) {
+  document.getElementById(`file-input-${type === 'character' ? 'char' : type === 'background' ? 'bg' : 'item'}`).click();
+}
+
+function handleFileUpload(type, input) {
+  const files = input.files;
+  if (!files.length) return;
+
+  Array.from(files).forEach(file => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const asset = {
+        id: Date.now() + Math.random(),
+        name: file.name.replace(/\.[^.]+$/, ''),
+        imageData: e.target.result,
+        type
+      };
+
+      if (type === 'background') {
+        state.assets.backgrounds.push(asset);
+        renderBgList();
+      } else if (type === 'character') {
+        state.assets.characters.push(asset);
+        renderCharSpriteList();
+      } else {
+        state.assets.items.push(asset);
+        renderItemList();
+      }
+    };
+    reader.readAsDataURL(file);
+  });
+  input.value = '';
+}
+
+function renderBgList() {
+  const el = document.getElementById('bg-list');
+  el.innerHTML = state.assets.backgrounds.map((a, i) => `
+    <div class="asset-card" draggable="true" data-asset-id="${a.id}" data-asset-type="background"
+         ondragstart="onAssetDragStart(event, '${a.id}', 'background')"
+         onclick="setBackground('${a.id}')">
+      <img src="${a.imageData}" alt="${a.name}">
+      <div class="asset-name">${a.name}</div>
+      <div class="asset-actions">
+        <button class="asset-action-btn" onclick="event.stopPropagation();setBackground('${a.id}')">Set BG</button>
+        <button class="asset-action-btn danger" onclick="event.stopPropagation();removeAsset('background',${i})">Del</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderCharSpriteList() {
+  const el = document.getElementById('char-sprite-list');
+  el.innerHTML = state.assets.characters.map((a, i) => `
+    <div class="asset-card" draggable="true" data-asset-id="${a.id}" data-asset-type="character"
+         ondragstart="onAssetDragStart(event, '${a.id}', 'character')">
+      <img src="${a.imageData}" alt="${a.name}">
+      <div class="asset-name">${a.name}</div>
+      <div class="asset-actions">
+        <button class="asset-action-btn" onclick="event.stopPropagation();addToScene('${a.id}','character')">Add</button>
+        <button class="asset-action-btn danger" onclick="event.stopPropagation();removeAsset('character',${i})">Del</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderItemList() {
+  const el = document.getElementById('item-list');
+  el.innerHTML = state.assets.items.map((a, i) => `
+    <div class="asset-card" draggable="true" data-asset-id="${a.id}" data-asset-type="item"
+         ondragstart="onAssetDragStart(event, '${a.id}', 'item')">
+      <img src="${a.imageData}" alt="${a.name}">
+      <div class="asset-name">${a.name}</div>
+      <div class="asset-actions">
+        <button class="asset-action-btn" onclick="event.stopPropagation();addToScene('${a.id}','item')">Add</button>
+        <button class="asset-action-btn danger" onclick="event.stopPropagation();removeAsset('item',${i})">Del</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function removeAsset(type, idx) {
+  if (type === 'background') state.assets.backgrounds.splice(idx, 1), renderBgList();
+  else if (type === 'character') state.assets.characters.splice(idx, 1), renderCharSpriteList();
+  else state.assets.items.splice(idx, 1), renderItemList();
+}
+
+// ──────────────────────────────────────────────────────
+// SCENE MANAGEMENT
+// ──────────────────────────────────────────────────────
+function setBackground(assetId) {
+  const asset = state.assets.backgrounds.find(a => a.id == assetId);
+  if (!asset) return;
+  state.background = { imageData: asset.imageData, name: asset.name };
+  document.getElementById('empty-canvas').style.display = 'none';
+  renderCanvas();
+  renderSceneElementList();
+}
+
+function addToScene(assetId, type) {
+  const arr = type === 'character' ? state.assets.characters : state.assets.items;
+  const asset = arr.find(a => a.id == assetId);
+  if (!asset) return;
+
+  const el = {
+    id: Date.now() + Math.random(),
+    type,
+    name: asset.name,
+    imageData: asset.imageData,
+    x: type === 'character' ? (30 + state.sceneElements.filter(e=>e.type==='character').length * 25) : 50,
+    y: type === 'character' ? 65 : 40,
+    scale: type === 'character' ? 0.45 : 0.2,
+    flip: false,
+    remove_bg: true,
+    zIndex: state.sceneElements.length
+  };
+  state.sceneElements.push(el);
+  document.getElementById('empty-canvas').style.display = 'none';
+  renderCanvas();
+  renderSceneElementList();
+  selectElement(el.id);
+}
+
+function renderSceneElementList() {
+  const el = document.getElementById('scene-el-list');
+  if (!state.sceneElements.length && !state.background) {
+    el.innerHTML = '<div style="color:rgba(255,255,255,0.3);font-size:12px;text-align:center;padding:20px">No elements added yet.<br>Drag assets onto the canvas.</div>';
+    return;
+  }
+
+  let html = '';
+  if (state.background) {
+    html += `<div class="scene-el-item">
+      <img src="${state.background.imageData}" alt="bg">
+      <span class="el-label">🖼 ${state.background.name || 'Background'}</span>
+      <button class="el-del" onclick="state.background=null;renderCanvas();renderSceneElementList()">✕</button>
+    </div>`;
+  }
+  [...state.sceneElements].reverse().forEach((e, ri) => {
+    const i = state.sceneElements.length - 1 - ri;
+    html += `<div class="scene-el-item ${state.selectedElementId === e.id ? 'selected' : ''}"
+      onclick="selectElement('${e.id}')">
+      <img src="${e.imageData}" alt="${e.name}">
+      <span class="el-label">${e.type === 'character' ? '👤' : '📦'} ${e.name}</span>
+      <button class="el-up" onclick="event.stopPropagation();moveElement(${i},-1)">↑</button>
+      <button class="el-down" onclick="event.stopPropagation();moveElement(${i},1)">↓</button>
+      <button class="el-del" onclick="event.stopPropagation();removeElement('${e.id}')">✕</button>
+    </div>`;
+  });
+  el.innerHTML = html;
+}
+
+function moveElement(idx, dir) {
+  const newIdx = idx + dir;
+  if (newIdx < 0 || newIdx >= state.sceneElements.length) return;
+  [state.sceneElements[idx], state.sceneElements[newIdx]] = [state.sceneElements[newIdx], state.sceneElements[idx]];
+  renderCanvas();
+  renderSceneElementList();
+}
+
+function removeElement(id) {
+  state.sceneElements = state.sceneElements.filter(e => e.id != id);
+  if (state.selectedElementId === id) deselectElement();
+  renderCanvas();
+  renderSceneElementList();
+}
+
+function selectElement(id) {
+  state.selectedElementId = id;
+  const el = state.sceneElements.find(e => e.id == id);
+  if (!el) return;
+
+  document.getElementById('element-props').style.display = '';
+  document.getElementById('el-scale').value = el.scale * 100;
+  document.getElementById('el-scale-val').textContent = Math.round(el.scale * 100) + '%';
+  document.getElementById('el-x').value = el.x;
+  document.getElementById('el-x-val').textContent = el.x + '%';
+  document.getElementById('el-y').value = el.y;
+  document.getElementById('el-y-val').textContent = el.y + '%';
+  document.getElementById('el-flip').checked = el.flip;
+  document.getElementById('el-remove-bg').checked = el.remove_bg;
+  renderSceneElementList();
+  renderCanvas();
+}
+
+function deselectElement() {
+  state.selectedElementId = null;
+  document.getElementById('element-props').style.display = 'none';
+  renderSceneElementList();
+  renderCanvas();
+}
+
+function updateSelectedElement(prop, value) {
+  const el = state.sceneElements.find(e => e.id == state.selectedElementId);
+  if (!el) return;
+  el[prop] = value;
+  renderCanvas();
+}
+
+function clearScene() {
+  if (!confirm('Clear all scene elements?')) return;
+  state.sceneElements = [];
+  state.background = null;
+  state.selectedElementId = null;
+  document.getElementById('empty-canvas').style.display = '';
+  document.getElementById('element-props').style.display = 'none';
+  renderCanvas();
+  renderSceneElementList();
+}
+
+// ──────────────────────────────────────────────────────
+// CANVAS RENDERING
+// ──────────────────────────────────────────────────────
+const imageCache = {};
+
+function loadImage(src) {
+  if (imageCache[src]) return Promise.resolve(imageCache[src]);
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => { imageCache[src] = img; resolve(img); };
+    img.onerror = reject;
+    img.src = src;
+  });
+}
+
+async function renderCanvas() {
+  const [cw, ch] = [canvas.width, canvas.height];
+  ctx.clearRect(0, 0, cw, ch);
+
+  // Background fill
+  ctx.fillStyle = '#f0eaf8';
+  ctx.fillRect(0, 0, cw, ch);
+
+  // Grid pattern
+  ctx.strokeStyle = 'rgba(180,160,220,0.2)';
+  ctx.lineWidth = 0.5;
+  for (let x = 0; x < cw; x += 32) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, ch); ctx.stroke(); }
+  for (let y = 0; y < ch; y += 32) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(cw, y); ctx.stroke(); }
+
+  // Background image
+  if (state.background) {
+    try {
+      const img = await loadImage(state.background.imageData);
+      // Cover fit
+      const scale = Math.max(cw / img.width, ch / img.height);
+      const sw = img.width * scale, sh = img.height * scale;
+      const sx = (cw - sw) / 2, sy = (ch - sh) / 2;
+      ctx.drawImage(img, sx, sy, sw, sh);
+    } catch(e) {}
+  }
+
+  // Scene elements
+  for (const el of state.sceneElements) {
+    try {
+      const img = await loadImage(el.imageData);
+      const maxDim = Math.min(cw, ch) * el.scale;
+      const ratio = img.width / img.height;
+      let dw, dh;
+      if (ratio > 1) { dw = maxDim; dh = maxDim / ratio; }
+      else { dh = maxDim; dw = maxDim * ratio; }
+
+      const dx = (cw * el.x / 100) - dw / 2;
+      const dy = (ch * el.y / 100) - dh / 2;
+
+      ctx.save();
+      if (el.flip) {
+        ctx.translate(dx + dw, dy);
+        ctx.scale(-1, 1);
+        ctx.drawImage(img, 0, 0, dw, dh);
+      } else {
+        ctx.drawImage(img, dx, dy, dw, dh);
+      }
+
+      // Selection highlight
+      if (state.selectedElementId === el.id) {
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 3]);
+        ctx.strokeRect(el.flip ? 0 : dx, el.flip ? dy : dy, dw, dh);
+        ctx.setLineDash([]);
+      }
+
+      ctx.restore();
+    } catch(e) {}
+  }
+}
+
+// ──────────────────────────────────────────────────────
+// DRAG AND DROP
+// ──────────────────────────────────────────────────────
+let dragAssetId = null;
+let dragAssetType = null;
+
+function onAssetDragStart(e, assetId, type) {
+  dragAssetId = assetId;
+  dragAssetType = type;
+  e.dataTransfer.effectAllowed = 'copy';
+}
+
+function setupCanvasDnd() {
+  const wrapper = document.getElementById('canvas-wrapper');
+  const container = document.getElementById('scene-canvas-container');
+  const indicator = document.getElementById('drop-indicator');
+
+  wrapper.addEventListener('dragover', e => {
+    if (dragAssetId) {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'copy';
+      indicator.classList.add('visible');
+    }
+  });
+
+  wrapper.addEventListener('dragleave', e => {
+    if (!container.contains(e.relatedTarget)) {
+      indicator.classList.remove('visible');
+    }
+  });
+
+  wrapper.addEventListener('drop', e => {
+    e.preventDefault();
+    indicator.classList.remove('visible');
+
+    if (!dragAssetId) return;
+
+    // Calculate drop position relative to canvas
+    const rect = canvas.getBoundingClientRect();
+    const xPct = Math.round(((e.clientX - rect.left) / rect.width) * 100);
+    const yPct = Math.round(((e.clientY - rect.top) / rect.height) * 100);
+
+    if (dragAssetType === 'background') {
+      setBackground(dragAssetId);
+    } else {
+      // Add to scene at drop position
+      const arr = dragAssetType === 'character' ? state.assets.characters : state.assets.items;
+      const asset = arr.find(a => a.id == dragAssetId);
+      if (asset) {
+        const el = {
+          id: Date.now() + Math.random(),
+          type: dragAssetType,
+          name: asset.name,
+          imageData: asset.imageData,
+          x: Math.max(5, Math.min(95, xPct)),
+          y: Math.max(5, Math.min(95, yPct)),
+          scale: dragAssetType === 'character' ? 0.45 : 0.2,
+          flip: false,
+          remove_bg: true,
+          zIndex: state.sceneElements.length
+        };
+        state.sceneElements.push(el);
+        renderCanvas();
+        renderSceneElementList();
+        selectElement(el.id);
+        document.getElementById('empty-canvas').style.display = 'none';
+      }
+    }
+
+    dragAssetId = null;
+    dragAssetType = null;
+  });
+
+  // Canvas click to select/deselect
+  overlay.addEventListener('click', e => {
+    const rect = overlay.getBoundingClientRect();
+    const mx = (e.clientX - rect.left) / rect.width * canvas.width;
+    const my = (e.clientY - rect.top) / rect.height * canvas.height;
+
+    // Hit test elements (reversed for top-most first)
+    let hit = null;
+    for (let i = state.sceneElements.length - 1; i >= 0; i--) {
+      const el = state.sceneElements[i];
+      const img = imageCache[el.imageData];
+      if (!img) continue;
+      const maxDim = Math.min(canvas.width, canvas.height) * el.scale;
+      const ratio = img.width / img.height;
+      let dw = ratio > 1 ? maxDim : maxDim * ratio;
+      let dh = ratio > 1 ? maxDim / ratio : maxDim;
+      const dx = (canvas.width * el.x / 100) - dw / 2;
+      const dy = (canvas.height * el.y / 100) - dh / 2;
+      if (mx >= dx && mx <= dx + dw && my >= dy && my <= dy + dh) {
+        hit = el.id;
+        break;
+      }
+    }
+
+    if (hit) selectElement(hit);
+    else deselectElement();
+  });
+
+  // Canvas drag to reposition elements
+  let draggingEl = null;
+  let dragOffset = { x: 0, y: 0 };
+
+  overlay.addEventListener('mousedown', e => {
+    if (!state.selectedElementId) return;
+    const el = state.sceneElements.find(e2 => e2.id == state.selectedElementId);
+    if (!el) return;
+    const rect = overlay.getBoundingClientRect();
+    const mx = (e.clientX - rect.left) / rect.width * canvas.width;
+    const my = (e.clientY - rect.top) / rect.height * canvas.height;
+    draggingEl = el;
+    dragOffset.x = mx - (canvas.width * el.x / 100);
+    dragOffset.y = my - (canvas.height * el.y / 100);
+    overlay.style.cursor = 'grabbing';
+  });
+
+  window.addEventListener('mousemove', e => {
+    if (!draggingEl) return;
+    const rect = overlay.getBoundingClientRect();
+    const mx = (e.clientX - rect.left) / rect.width * canvas.width;
+    const my = (e.clientY - rect.top) / rect.height * canvas.height;
+    draggingEl.x = Math.round(Math.max(0, Math.min(100, ((mx - dragOffset.x) / canvas.width) * 100)));
+    draggingEl.y = Math.round(Math.max(0, Math.min(100, ((my - dragOffset.y) / canvas.height) * 100)));
+    document.getElementById('el-x').value = draggingEl.x;
+    document.getElementById('el-x-val').textContent = draggingEl.x + '%';
+    document.getElementById('el-y').value = draggingEl.y;
+    document.getElementById('el-y-val').textContent = draggingEl.y + '%';
+    renderCanvas();
+  });
+
+  window.addEventListener('mouseup', () => {
+    draggingEl = null;
+    overlay.style.cursor = '';
+  });
+}
+
+// ──────────────────────────────────────────────────────
+// GENERATION MODE
+// ──────────────────────────────────────────────────────
+function setGenMode(mode) {
+  state.mode = mode;
+  document.querySelectorAll('[id^="mode-"]').forEach(b => b.classList.remove('active'));
+  document.getElementById(`mode-${mode}`).classList.add('active');
+}
+
+// ──────────────────────────────────────────────────────
+// AI CHARACTERS
+// ──────────────────────────────────────────────────────
+async function loadAiCharacters() {
+  try {
+    const r = await fetch('/api/characters');
+    state.aiCharacters = await r.json();
+    renderAiCharList();
+  } catch(e) { console.warn('Could not load characters', e); }
+}
+
+function renderAiCharList() {
+  const el = document.getElementById('ai-char-list');
+  if (!state.aiCharacters.length) {
+    el.innerHTML = '<div style="color:rgba(255,255,255,0.3);font-size:12px;text-align:center;padding:20px">No AI characters yet.<br>Create one to enable<br>consistent generation.</div>';
+    return;
+  }
+  el.innerHTML = state.aiCharacters.map(c => {
+    const active = state.activeAiChars.includes(c.id);
+    const statusClass = c.training_status === 'trained' ? 'badge-trained' : c.training_status === 'reference_only' ? 'badge-ref' : 'badge-untrained';
+    const statusLabel = c.training_status === 'trained' ? 'Trained' : c.training_status === 'reference_only' ? 'Ref Only' : 'Untrained';
+    return `<div class="asset-card ${active ? 'selected' : ''}" onclick="toggleAiChar('${c.id}')">
+      <div style="padding:8px;background:rgba(124,58,237,0.2);border-radius:8px;text-align:center;font-size:28px;margin-bottom:4px">👤</div>
+      <div class="asset-name">${c.name}</div>
+      <div style="font-size:10px;color:rgba(255,255,255,0.4);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${c.trigger_word || 'No trigger word'}</div>
+      <span class="asset-badge ${statusClass}">${statusLabel}</span>
+      <div class="asset-actions" style="margin-top:4px">
+        <button class="asset-action-btn" onclick="event.stopPropagation();editCharacter('${c.id}')">Edit</button>
+        <button class="asset-action-btn danger" onclick="event.stopPropagation();deleteAiChar('${c.id}')">Del</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  // Update active chars chips
+  renderActiveCharsChips();
+}
+
+function toggleAiChar(id) {
+  const idx = state.activeAiChars.indexOf(id);
+  if (idx >= 0) state.activeAiChars.splice(idx, 1);
+  else state.activeAiChars.push(id);
+  renderAiCharList();
+}
+
+function renderActiveCharsChips() {
+  const el = document.getElementById('active-chars-chips');
+  const chips = state.activeAiChars.map(id => {
+    const c = state.aiCharacters.find(c => c.id === id);
+    if (!c) return '';
+    return `<span class="char-chip">${c.name}<span class="remove-chip" onclick="toggleAiChar('${c.id}')">✕</span></span>`;
+  }).join('');
+  el.innerHTML = chips || '<span style="font-size:12px;color:var(--muted)">Click characters in the Chars tab to add them</span>';
+}
+
+// ──────────────────────────────────────────────────────
+// CHARACTER MODAL
+// ──────────────────────────────────────────────────────
+let editingCharId = null;
+let trainingImages = [];
+
+function openCharacterModal(charId = null) {
+  editingCharId = charId;
+  trainingImages = [];
+
+  document.getElementById('char-edit-id').value = charId || '';
+  document.getElementById('char-modal-title').textContent = charId ? '✏️ Edit Character' : '✨ New Character';
+
+  if (charId) {
+    const c = state.aiCharacters.find(c => c.id === charId);
+    if (c) {
+      document.getElementById('char-name').value = c.name || '';
+      document.getElementById('char-trigger').value = c.trigger_word || '';
+      document.getElementById('char-desc').value = c.description || '';
+      document.getElementById('char-style').value = c.style_prompt || '';
+      trainingImages = c.training_images || [];
+      document.getElementById('train-btn').style.display = trainingImages.length >= 3 ? '' : 'none';
+    }
+  } else {
+    document.getElementById('char-name').value = '';
+    document.getElementById('char-trigger').value = '';
+    document.getElementById('char-desc').value = '';
+    document.getElementById('char-style').value = '';
+    document.getElementById('train-btn').style.display = 'none';
+  }
+
+  document.getElementById('training-section').style.display = 'none';
+  renderTrainingImgGrid();
+  openModal('char-modal');
+}
+
+function editCharacter(id) {
+  openCharacterModal(id);
+}
+
+async function deleteAiChar(id) {
+  if (!confirm('Delete this character?')) return;
+  await fetch(`/api/characters/${id}`, { method: 'DELETE' });
+  await loadAiCharacters();
+  toast('Character deleted', 'success');
+}
+
+function renderTrainingImgGrid() {
+  const grid = document.getElementById('training-imgs-grid');
+  const imgs = trainingImages.map((img, i) => `
+    <div class="training-img-wrap" onclick="removeTrainingImg(${i})">
+      <img src="${img.thumb_url || img.thumb || img.imageData || ''}" alt="">
+    </div>
+  `).join('');
+  grid.innerHTML = imgs + `<div class="upload-thumb" onclick="uploadTrainingImage()"><span style="font-size:24px">+</span><span>Add Image</span></div>`;
+}
+
+function uploadTrainingImage() {
+  document.getElementById('file-input-training').click();
+}
+
+async function handleTrainingUpload(input) {
+  const files = input.files;
+  if (!files.length) return;
+
+  const charId = document.getElementById('char-edit-id').value;
+
+  for (const file of files) {
+    if (charId) {
+      // Upload to server
+      const formData = new FormData();
+      formData.append('image', file);
+      try {
+        const r = await fetch(`/api/characters/${charId}/upload-training`, { method: 'POST', body: formData });
+        const data = await r.json();
+        trainingImages.push(data);
+      } catch(e) {
+        // Fallback: local preview
+        await addLocalTrainingImg(file);
+      }
+    } else {
+      await addLocalTrainingImg(file);
+    }
+  }
+
+  renderTrainingImgGrid();
+  document.getElementById('train-btn').style.display = trainingImages.length >= 3 ? '' : 'none';
+  input.value = '';
+}
+
+function addLocalTrainingImg(file) {
+  return new Promise(resolve => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      trainingImages.push({ id: Date.now(), thumb_url: e.target.result, imageData: e.target.result });
+      resolve();
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function removeTrainingImg(idx) {
+  trainingImages.splice(idx, 1);
+  renderTrainingImgGrid();
+  document.getElementById('train-btn').style.display = trainingImages.length >= 3 ? '' : 'none';
+}
+
+async function saveCharacter() {
+  const name = document.getElementById('char-name').value.trim();
+  if (!name) { toast('Please enter a character name', 'error'); return; }
+
+  const payload = {
+    name,
+    trigger_word: document.getElementById('char-trigger').value.trim(),
+    description: document.getElementById('char-desc').value.trim(),
+    style_prompt: document.getElementById('char-style').value.trim()
+  };
+
+  const charId = document.getElementById('char-edit-id').value;
+  let r;
+
+  if (charId) {
+    r = await fetch(`/api/characters/${charId}`, { method: 'PUT', headers: {'Content-Type':'application/json'}, body: JSON.stringify(payload) });
+  } else {
+    r = await fetch('/api/characters', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(payload) });
+    const newChar = await r.json();
+    document.getElementById('char-edit-id').value = newChar.id;
+  }
+
+  await loadAiCharacters();
+  toast('Character saved!', 'success');
+  document.getElementById('train-btn').style.display = trainingImages.length >= 3 ? '' : 'none';
+}
+
+async function startTraining() {
+  const charId = document.getElementById('char-edit-id').value;
+  if (!charId) { await saveCharacter(); }
+
+  const finalCharId = document.getElementById('char-edit-id').value;
+  if (!finalCharId) { toast('Save character first', 'error'); return; }
+
+  document.getElementById('training-section').style.display = '';
+  document.getElementById('training-progress-fill').style.width = '5%';
+  document.getElementById('training-log').textContent = 'Queuing training job...\n';
+
+  try {
+    const r = await fetch(`/api/characters/${finalCharId}/train`, { method: 'POST' });
+    const data = await r.json();
+
+    if (data.error) { toast(data.error, 'error'); return; }
+
+    state.trainingJobId = data.job_id;
+    toast('Training started!', 'success');
+    pollTrainingStatus(data.job_id);
+  } catch(e) {
+    toast('Training request failed', 'error');
+  }
+}
+
+function pollTrainingStatus(jobId) {
+  if (state.trainingPollInterval) clearInterval(state.trainingPollInterval);
+
+  state.trainingPollInterval = setInterval(async () => {
+    try {
+      const r = await fetch(`/api/training/${jobId}/status`);
+      const data = await r.json();
+
+      document.getElementById('training-progress-fill').style.width = data.progress + '%';
+      const logEl = document.getElementById('training-log');
+      logEl.textContent = (data.log || []).join('\n');
+      logEl.scrollTop = logEl.scrollHeight;
+
+      if (data.status === 'completed' || data.status === 'failed' || data.status === 'demo') {
+        clearInterval(state.trainingPollInterval);
+        await loadAiCharacters();
+        toast(data.status === 'completed' ? '🎉 Training complete!' : data.status === 'demo' ? '📌 Saved as reference (install diffusers for training)' : '❌ Training failed', data.status === 'failed' ? 'error' : 'success');
+      }
+    } catch(e) {}
+  }, 2000);
+}
+
+// ──────────────────────────────────────────────────────
+// GENERATE
+// ──────────────────────────────────────────────────────
+async function generateScene() {
+  const prompt = document.getElementById('prompt-input').value.trim();
+  const negPrompt = document.getElementById('neg-prompt-input').value.trim();
+
+  if (!prompt && state.mode !== 'compose') {
+    toast('Please enter a scene prompt', 'error');
+    return;
+  }
+
+  showGenOverlay('Preparing scene<span class="dots"></span>', 0, 'Building composition...');
+
+  try {
+    // Build request
+    const sizeVal = document.getElementById('size-select').value;
+    const [w, h] = sizeVal.split('x').map(Number);
+
+    // Convert canvas elements to base64
+    // imageData may be a data-URL (base64), a blob: URL, or an /api/... URL.
+    // For non-data-URLs we re-draw through a canvas to get a proper base64 string.
+    async function toB64(src) {
+      if (!src) return null;
+      if (src.startsWith('data:')) return src;  // already a data-URL
+      // Fetch blob/http URL and convert
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => {
+          const c = document.createElement('canvas');
+          c.width = img.naturalWidth;
+          c.height = img.naturalHeight;
+          c.getContext('2d').drawImage(img, 0, 0);
+          resolve(c.toDataURL('image/png'));
+        };
+        img.onerror = () => resolve(null);
+        img.src = src;
+      });
+    }
+
+    let backgroundB64 = null;
+    if (state.background) {
+      backgroundB64 = await toB64(state.background.imageData);
+    }
+
+    const characters = await Promise.all(
+      state.sceneElements.filter(e => e.type === 'character').map(async e => ({
+        image: await toB64(e.imageData),
+        char_id: e.charId || null,
+        x: e.x,
+        y: e.y,
+        scale: e.scale,
+        flip: e.flip,
+        remove_bg: e.remove_bg
+      }))
+    );
+
+    // Also add active AI chars
+    state.activeAiChars.forEach(id => {
+      const found = characters.some(c => c.char_id === id);
+      if (!found) characters.push({ char_id: id });
+    });
+
+    const items = await Promise.all(
+      state.sceneElements.filter(e => e.type === 'item').map(async e => ({
+        image: await toB64(e.imageData),
+        x: e.x,
+        y: e.y,
+        scale: e.scale,
+        flip: e.flip,
+        remove_bg: e.remove_bg
+      }))
+    );
+
+    updateGenOverlay(20, 'Sending to AI...');
+
+    const payload = {
+      prompt,
+      negative_prompt: negPrompt,
+      background: backgroundB64,
+      characters,
+      items,
+      mode: state.mode,
+      model_id: document.getElementById('gen-model-select')?.value || '',
+      settings: {
+        width: w,
+        height: h,
+        steps: parseInt(document.getElementById('steps-slider').value),
+        guidance: parseFloat(document.getElementById('guidance-slider').value),
+        strength: parseFloat(document.getElementById('strength-slider').value),
+        composition_strength: parseFloat(document.getElementById('comp-strength-slider')?.value || 0.55),
+        seed: parseInt(document.getElementById('seed-input').value),
+        sampler: document.getElementById('sampler-select')?.value || 'euler_a',
+        clip_skip: parseInt(document.getElementById('clip-skip-slider')?.value || 1),
+        post_process: document.getElementById('post-process-toggle')?.checked || false,
+      },
+      // Style suffix appended to prompt if checkbox is on
+      style_suffix: (document.getElementById('use-style-suffix')?.checked)
+        ? (document.getElementById('style-suffix-text')?.value?.trim() || '')
+        : '',
+    };
+
+    updateGenOverlay(30, 'AI is drawing your scene...');
+
+    // Simulate progress updates
+    let fakeProgress = 30;
+    const fakeTick = setInterval(() => {
+      fakeProgress = Math.min(90, fakeProgress + Math.random() * 5);
+      updateGenOverlay(Math.round(fakeProgress), 'Generating webtoon panels...');
+    }, 800);
+
+    const r = await fetch('/api/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+
+    clearInterval(fakeTick);
+    updateGenOverlay(95, 'Applying webtoon style...');
+
+    const data = await r.json();
+
+    if (data.error) {
+      hideGenOverlay();
+      toast('Generation error: ' + data.error, 'error');
+      return;
+    }
+
+    updateGenOverlay(100, 'Done!');
+
+    // Show result on canvas
+    if (data.image) {
+      const img = new Image();
+      img.onload = () => {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        state.background = { imageData: 'data:image/png;base64,' + data.image, name: 'Generated' };
+        state.sceneElements = [];
+        renderSceneElementList();
+        document.getElementById('empty-canvas').style.display = 'none';
+        // Regenerate canvas from state
+      };
+      img.src = 'data:image/png;base64,' + data.image;
+    }
+
+    setTimeout(hideGenOverlay, 600);
+    if (data.seed !== undefined) document.getElementById('seed-input').value = data.seed;
+
+    // Show generation info bar
+    const bar = document.getElementById('gen-result-bar');
+    if (bar) {
+      const steps = payload.settings.steps;
+      const guidance = payload.settings.guidance;
+      const sampler = payload.settings.sampler || 'euler_a';
+      const clipSkip = payload.settings.clip_skip || 1;
+      const w = payload.settings.width, h = payload.settings.height;
+      const modelName = data.model
+        ? data.model.split('/').pop().split('\\').pop()
+        : (document.getElementById('gen-model-select')?.options[document.getElementById('gen-model-select').selectedIndex]?.text || '?');
+      bar.style.display = 'block';
+      bar.innerHTML =
+        `<span style="color:var(--accent);font-weight:800">✓ Generated</span> &nbsp;` +
+        `<span title="${data.model || ''}">🗂 ${modelName}</span> &nbsp;|&nbsp; ` +
+        `🎲 <span style="color:var(--text);font-weight:800">${data.seed}</span> &nbsp;|&nbsp; ` +
+        `${w}×${h} &nbsp;|&nbsp; ` +
+        `steps <b>${steps}</b> &nbsp;|&nbsp; ` +
+        `cfg <b>${guidance}</b> &nbsp;|&nbsp; ` +
+        `<b>${sampler}</b> &nbsp;|&nbsp; ` +
+        `clip <b>${clipSkip}</b><br>` +
+        `<span style="color:var(--text)">${payload.prompt.slice(0,180)}${payload.prompt.length>180?'…':''}</span>`;
+    }
+
+    toast('Scene generated!', 'success');
+    await loadGallery();
+
+  } catch(e) {
+    hideGenOverlay();
+    toast('Request failed: ' + e.message, 'error');
+  }
+}
+
+function showGenOverlay(title, progress, sub) {
+  document.getElementById('gen-overlay').classList.add('visible');
+  document.getElementById('gen-sub-text').innerHTML = sub || '';
+  document.getElementById('gen-steps-text').innerHTML = title;
+  document.getElementById('gen-progress-bar').style.width = progress + '%';
+}
+function updateGenOverlay(progress, sub) {
+  document.getElementById('gen-progress-bar').style.width = progress + '%';
+  if (sub) document.getElementById('gen-sub-text').textContent = sub;
+}
+function hideGenOverlay() {
+  document.getElementById('gen-overlay').classList.remove('visible');
+}
+
+// ──────────────────────────────────────────────────────
+// GALLERY
+// ──────────────────────────────────────────────────────
+async function loadGallery() {
+  try {
+    const r = await fetch('/api/outputs');
+    const outputs = await r.json();
+    const el = document.getElementById('mini-gallery');
+    if (!outputs.length) {
+      el.innerHTML = '<div style="grid-column:span 2;text-align:center;color:var(--muted);font-size:12px;padding:12px">No outputs yet. Generate your first scene!</div>';
+      return;
+    }
+    el.innerHTML = outputs.slice(0, 8).map(o => `
+      <div class="gallery-item" onclick="loadOutputToCanvas('${o.url}')">
+        <img src="${o.url}" alt="${o.prompt}">
+        <button class="del-btn" onclick="event.stopPropagation();deleteOutput('${o.id}')">✕</button>
+      </div>
+    `).join('');
+  } catch(e) {}
+}
+
+function loadOutputToCanvas(url) {
+  state.background = { imageData: url, name: 'Output' };
+  state.sceneElements = [];
+  renderCanvas();
+  renderSceneElementList();
+  document.getElementById('empty-canvas').style.display = 'none';
+}
+
+async function deleteOutput(id) {
+  await fetch(`/api/outputs/${id}`, { method: 'DELETE' });
+  await loadGallery();
+  toast('Output deleted', 'success');
+}
+
+// ──────────────────────────────────────────────────────
+// SETTINGS
+// ──────────────────────────────────────────────────────
+async function openSettings() {
+  const r = await fetch('/api/settings');
+  const s = await r.json();
+  document.getElementById('s-hf-token').value = s.hf_token === '***' ? '' : (s.hf_token || '');
+  document.getElementById('s-model-id').value = s.model_id || 'Linaqruf/anything-v3-1';
+  document.getElementById('s-steps').value = s.default_steps || 25;
+  document.getElementById('s-guidance').value = s.default_guidance || 7.5;
+  document.getElementById('s-style-suffix').value = s.webtoon_style_suffix || '';
+  document.getElementById('s-default-negative').value = s.default_negative || '';
+  document.getElementById('s-use-gpu').checked = s.use_gpu !== false;
+  openModal('settings-modal');
+}
+
+async function saveSettings() {
+  const modelSel = document.getElementById('s-model-id').value;
+  const payload = {
+    hf_token: document.getElementById('s-hf-token').value.trim() || undefined,
+    model_id: modelSel === 'custom' ? document.getElementById('s-model-custom').value.trim() : modelSel,
+    default_steps: parseInt(document.getElementById('s-steps').value),
+    default_guidance: parseFloat(document.getElementById('s-guidance').value),
+    webtoon_style_suffix: document.getElementById('s-style-suffix').value,
+    default_negative: document.getElementById('s-default-negative').value,
+    use_gpu: document.getElementById('s-use-gpu').checked
+  };
+  await fetch('/api/settings', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(payload) });
+  closeModal('settings-modal');
+  await loadBaseNegative();
+  await loadGenModels(); // refresh model selector in case active model changed
+  toast('Settings saved!', 'success');
+  await checkStatus();
+}
+
+document.getElementById('s-model-id').addEventListener('change', function() {
+  document.getElementById('s-model-custom').style.display = this.value === 'custom' ? '' : 'none';
+});
+
+// ──────────────────────────────────────────────────────
+// PROJECTS
+// ──────────────────────────────────────────────────────
+async function saveProject() {
+  const name = prompt('Project name:', 'My Webtoon Scene') || 'Untitled';
+  const projectData = {
+    mode: state.mode,
+    prompt: document.getElementById('prompt-input').value,
+    negPrompt: document.getElementById('neg-prompt-input').value,
+    sceneElements: state.sceneElements,
+    background: state.background,
+    activeAiChars: state.activeAiChars,
+    assets: state.assets
+  };
+  await fetch('/api/projects', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ id: state.currentProjectId, name, data: projectData })
+  });
+  toast('Project saved!', 'success');
+}
+
+async function loadProjectModal() {
+  const r = await fetch('/api/projects');
+  const projects = await r.json();
+  const el = document.getElementById('projects-list');
+  if (!projects.length) {
+    el.innerHTML = '<div style="text-align:center;color:var(--muted);padding:20px">No saved projects</div>';
+  } else {
+    el.innerHTML = projects.map(p => `
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:10px;border:1px solid var(--border);border-radius:8px;margin-bottom:8px">
+        <div>
+          <div style="font-weight:800">${p.name}</div>
+          <div style="font-size:12px;color:var(--muted)">${new Date(p.updated_at).toLocaleDateString()}</div>
+        </div>
+        <div style="display:flex;gap:6px">
+          <button class="btn btn-sm btn-primary" onclick="loadProject('${p.id}')">Load</button>
+          <button class="btn btn-sm btn-danger" onclick="deleteProject('${p.id}')">Del</button>
+        </div>
+      </div>
+    `).join('');
+  }
+  openModal('load-modal');
+}
+
+async function loadProject(id) {
+  const r = await fetch('/api/projects');
+  const projects = await r.json();
+  const p = projects.find(p => p.id === id);
+  if (!p) return;
+
+  const d = p.data;
+  state.mode = d.mode || 'compose';
+  state.sceneElements = d.sceneElements || [];
+  state.background = d.background || null;
+  state.activeAiChars = d.activeAiChars || [];
+  state.assets = d.assets || { backgrounds: [], characters: [], items: [] };
+  state.currentProjectId = id;
+
+  setGenMode(state.mode);
+  document.getElementById('prompt-input').value = d.prompt || '';
+  document.getElementById('neg-prompt-input').value = d.negPrompt || '';
+
+  renderBgList();
+  renderCharSpriteList();
+  renderItemList();
+  renderSceneElementList();
+  renderAiCharList();
+  renderCanvas();
+  closeModal('load-modal');
+  toast('Project loaded!', 'success');
+}
+
+async function deleteProject(id) {
+  await fetch(`/api/projects/${id}`, { method: 'DELETE' });
+  loadProjectModal();
+}
+
+// ──────────────────────────────────────────────────────
+// UTILITY
+// ──────────────────────────────────────────────────────
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+let toastTimer;
+function toast(msg, type = 'info') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'show ' + type;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.className = '', 3000);
+}
+
+// Close modals on backdrop click
+document.querySelectorAll('.modal-backdrop').forEach(m => {
+  m.addEventListener('click', e => {
+    if (e.target === m) m.classList.remove('open');
+  });
+});
+
+// Resize canvas with container
+function resizeCanvas() {
+  const wrapper = document.getElementById('canvas-wrapper');
+  const sizeVal = document.getElementById('size-select').value;
+  const [cw, ch] = sizeVal.split('x').map(Number);
+
+  const maxW = wrapper.clientWidth - 40;
+  const maxH = wrapper.clientHeight - 40;
+  const scale = Math.min(maxW / cw, maxH / ch);
+
+  const displayW = Math.round(cw * scale);
+  const displayH = Math.round(ch * scale);
+
+  const container = document.getElementById('scene-canvas-container');
+  container.style.width = displayW + 'px';
+  container.style.height = displayH + 'px';
+  canvas.style.width = displayW + 'px';
+  canvas.style.height = displayH + 'px';
+  overlay.style.width = displayW + 'px';
+  overlay.style.height = displayH + 'px';
+
+  canvas.width = cw;
+  canvas.height = ch;
+  overlay.width = cw;
+  overlay.height = ch;
+
+  renderCanvas();
+}
+
+document.getElementById('size-select').addEventListener('change', resizeCanvas);
+window.addEventListener('resize', resizeCanvas);
+
+// ──────────────────────────────────────────────────────
+// MODEL MANAGER
+// ──────────────────────────────────────────────────────
+let activeModelId = null;
+let modelJobPollTimer = null;
+
+async function openModels() {
+  openModal('models-modal');
+  switchModelTab('catalogue');
+  await loadDiskUsage();
+  await loadCatalogue();
+  pollDownloadJobs();
+}
+
+function switchModelTab(tab) {
+  document.querySelectorAll('.model-tab').forEach(t => t.classList.remove('active'));
+  event.target.classList.add('active');
+  ['catalogue','local','download','import'].forEach(t => {
+    document.getElementById(`mtab-${t}`).style.display = t === tab ? '' : 'none';
+  });
+  if (tab === 'local') loadLocalModels();
+  if (tab === 'download') pollDownloadJobs();
+}
+
+// ── Disk usage ────────────────────────────────────────
+async function loadDiskUsage() {
+  try {
+    const r = await fetch('/api/models/disk');
+    const d = await r.json();
+    document.getElementById('disk-used-label').textContent = `${d.total_gb} GB used`;
+    const pct = Math.min(100, d.total_gb / 20 * 100); // assume 20GB "full"
+    document.getElementById('disk-bar').style.width = pct + '%';
+    document.getElementById('disk-detail').textContent =
+      `${d.model_count} model${d.model_count !== 1 ? 's' : ''} downloaded · ${d.total_mb.toFixed(0)} MB`;
+  } catch(e) {
+    document.getElementById('disk-detail').textContent = 'Run the server to see disk usage.';
+  }
+}
+
+// ── Catalogue ─────────────────────────────────────────
+async function loadCatalogue() {
+  const grid = document.getElementById('catalogue-grid');
+  grid.innerHTML = '<div style="color:var(--muted);font-size:13px;grid-column:span 3">Loading catalogue...</div>';
+  try {
+    const r = await fetch('/api/models/catalogue');
+    const models = await r.json();
+    renderModelGrid(grid, models, 'catalogue');
+  } catch(e) {
+    grid.innerHTML = '<div style="color:var(--muted);font-size:13px">Could not load catalogue — is the server running?</div>';
+  }
+}
+
+async function loadLocalModels() {
+  const grid = document.getElementById('local-models-grid');
+  grid.innerHTML = '<div style="color:var(--muted);font-size:13px">Loading...</div>';
+  try {
+    const r = await fetch('/api/models/local');
+    const models = await r.json();
+    if (!models.length) {
+      grid.innerHTML = '<div style="color:var(--muted);font-size:13px;grid-column:span 3">No local models yet — download from the Catalogue or Download tab.</div>';
+    } else {
+      renderModelGrid(grid, models, 'local');
+    }
+  } catch(e) {
+    grid.innerHTML = '<div style="color:var(--muted)">Server not reachable.</div>';
+  }
+}
+
+function renderModelGrid(container, models, context) {
+  // Load current active model from settings
+  fetch('/api/settings').then(r => r.json()).then(s => {
+    activeModelId = s.model_id;
+    container.innerHTML = models.map(m => modelCardHTML(m, activeModelId, context)).join('');
+  }).catch(() => {
+    container.innerHTML = models.map(m => modelCardHTML(m, activeModelId, context)).join('');
+  });
+}
+
+function modelCardHTML(m, activeId, context) {
+  const status = m.status || 'not_downloaded';
+  const isActive = m.id === activeId || m.hf_repo === activeId;
+  const isDownloading = status === 'downloading';
+
+  let statusLabel = { ready: '✓ Downloaded', not_downloaded: '— Not downloaded', downloading: '↓ Downloading', failed: '✕ Failed' }[status] || status;
+  let statusClass = `status-${status}`;
+
+  let actions = '';
+  if (status === 'ready') {
+    actions += `<button class="mc-btn mc-btn-use" onclick="activateModel('${m.id}')">
+      ${isActive ? '✓ Active' : 'Activate'}
+    </button>`;
+    actions += `<button class="mc-btn mc-btn-del" onclick="deleteModel('${m.id}','${m.name || m.id}')">Delete</button>`;
+  } else if (status === 'not_downloaded') {
+    if (m.hf_repo) {
+      actions += `<button class="mc-btn mc-btn-dl" onclick="downloadModel('${m.id}','${m.hf_repo}','${(m.name||'').replace(/'/g,"\\'")}')">⬇ HF Download</button>`;
+    }
+    if (m.civitai_id || m.civitai_download_url) {
+      const dlUrl = m.civitai_download_url || `https://civitai.com/api/download/models/${m.civitai_id}`;
+      actions += `<button class="mc-btn mc-btn-dl" style="background:var(--accent3)" onclick="downloadModelUrl('${m.id}','${dlUrl}','${(m.name||'').replace(/'/g,"\\'")}')">⬇ CivitAI</button>`;
+    }
+    if (!m.hf_repo && !m.civitai_id) {
+      actions += `<button class="mc-btn mc-btn-dis" disabled>Manual Download</button>`;
+    }
+  } else if (status === 'downloading') {
+    actions += `<button class="mc-btn mc-btn-dis" disabled>Downloading…</button>`;
+  } else if (status === 'failed') {
+    if (m.hf_repo) {
+      actions += `<button class="mc-btn mc-btn-dl" onclick="downloadModel('${m.id}','${m.hf_repo}','${(m.name||'').replace(/'/g,"\\'")}')">↻ Retry</button>`;
+    }
+  }
+
+  const tags = (m.tags || []).map(t => `<span class="mc-tag">${t}</span>`).join('');
+  const sizeStr = m.disk_size_mb ? `${(m.disk_size_mb/1024).toFixed(1)} GB on disk` : m.size_gb ? `~${m.size_gb} GB` : '';
+
+  return `
+  <div class="model-card ${isActive ? 'active-model' : ''} ${isDownloading ? 'downloading' : ''}" id="mcard-${m.id}">
+    ${m.recommended ? '<span class="recommended-badge">★ Recommended</span>' : ''}
+    <div class="mc-header">
+      <div class="mc-name">${m.name || m.id}</div>
+      ${m.style ? `<span class="mc-style">${m.style}</span>` : ''}
+    </div>
+    <div class="mc-author">${m.author ? 'by ' + m.author : m.source ? 'source: ' + m.source : ''}</div>
+    <div class="mc-status ${statusClass}">${statusLabel}</div>
+    ${m.description ? `<div class="mc-desc">${m.description}</div>` : ''}
+    <div class="mc-meta">${tags}${sizeStr ? `<span class="mc-size">💾 ${sizeStr}</span>` : ''}</div>
+    <div class="mc-actions">${actions}</div>
+    <div class="mc-progress" id="mprog-${m.id}" style="display:none">
+      <div class="mc-progress-bar"><div class="mc-progress-fill" id="mpbar-${m.id}" style="width:0%"></div></div>
+      <div class="mc-progress-text" id="mpmsg-${m.id}">Starting...</div>
+    </div>
+    ${m.license ? `<div style="font-size:10px;color:var(--muted);margin-top:8px">License: ${m.license}</div>` : ''}
+  </div>`;
+}
+
+// ── Actions ────────────────────────────────────────────
+async function downloadModel(modelId, hfRepo, displayName) {
+  const card = document.getElementById(`mcard-${modelId}`);
+  if (card) card.classList.add('downloading');
+
+  try {
+    const r = await fetch('/api/models/download/hf', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model_id: modelId, hf_repo: hfRepo, display_name: displayName })
+    });
+    const data = await r.json();
+    if (data.error) { toast('Download error: ' + data.error, 'error'); return; }
+    toast(`⬇ Downloading ${displayName || hfRepo}…`, 'info');
+    trackDownloadJob(data.job_id, modelId);
+  } catch(e) {
+    toast('Could not start download: ' + e.message, 'error');
+  }
+}
+
+async function downloadModelUrl(modelId, url, displayName) {
+  try {
+    const r = await fetch('/api/models/download/url', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model_id: modelId, url, display_name: displayName })
+    });
+    const data = await r.json();
+    if (data.error) { toast('Download error: ' + data.error, 'error'); return; }
+    toast(`⬇ Downloading ${displayName}…`, 'info');
+    trackDownloadJob(data.job_id, modelId);
+  } catch(e) {
+    toast('Could not start download: ' + e.message, 'error');
+  }
+}
+
+async function activateModel(modelId) {
+  try {
+    const r = await fetch(`/api/models/${modelId}/activate`, { method: 'POST' });
+    const data = await r.json();
+    if (data.error) { toast(data.error, 'error'); return; }
+    activeModelId = modelId;
+    toast(`✓ Model activated — next generation will use it`, 'success');
+    await loadCatalogue();
+    await loadDiskUsage();
+  } catch(e) { toast(e.message, 'error'); }
+}
+
+async function deleteModel(modelId, name) {
+  if (!confirm(`Delete model "${name}"?\nThis removes the files from disk.`)) return;
+  try {
+    const r = await fetch(`/api/models/${modelId}`, { method: 'DELETE' });
+    const data = await r.json();
+    if (data.ok) {
+      toast('Model deleted', 'success');
+      await loadCatalogue();
+      await loadLocalModels();
+      await loadDiskUsage();
+    }
+  } catch(e) { toast(e.message, 'error'); }
+}
+
+// ── Download form ─────────────────────────────────────
+function updateDlForm() {
+  const type = document.getElementById('dl-type').value;
+  document.getElementById('dl-hf-section').style.display = type === 'hf' ? '' : 'none';
+  document.getElementById('dl-url-section').style.display = type === 'url' ? '' : 'none';
+}
+
+async function startDownload() {
+  const type = document.getElementById('dl-type').value;
+  const name = document.getElementById('dl-name').value.trim();
+  const id = document.getElementById('dl-id').value.trim() || undefined;
+
+  if (type === 'hf') {
+    const hfRepo = document.getElementById('dl-hf-repo').value.trim();
+    if (!hfRepo) { toast('Enter a Hugging Face repo ID', 'error'); return; }
+    await downloadModel(id || hfRepo.replace('/', '-'), hfRepo, name || hfRepo);
+  } else {
+    const url = document.getElementById('dl-url').value.trim();
+    const filename = document.getElementById('dl-filename').value.trim();
+    if (!url) { toast('Enter a download URL', 'error'); return; }
+    const r = await fetch('/api/models/download/url', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model_id: id, url, filename, display_name: name })
+    });
+    const data = await r.json();
+    if (data.error) { toast(data.error, 'error'); return; }
+    toast('⬇ Download started!', 'success');
+    trackDownloadJob(data.job_id, data.model_id);
+  }
+  // Switch to download tab view to show progress
+  document.getElementById('active-jobs-list').innerHTML = '<div style="color:var(--muted);font-size:12px">Fetching job status...</div>';
+}
+
+// ── Import local ──────────────────────────────────────
+async function importByPath() {
+  const path = document.getElementById('import-path').value.trim();
+  const name = document.getElementById('import-name').value.trim();
+  const copy = document.getElementById('import-copy').checked;
+
+  if (!path) { toast('Enter a file or folder path', 'error'); return; }
+
+  try {
+    const r = await fetch('/api/models/import/local', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ path, model_name: name || undefined, copy })
+    });
+    const data = await r.json();
+    if (data.error) { toast(data.error, 'error'); return; }
+    toast(`✓ Model registered: ${data.model.name}`, 'success');
+    await loadLocalModels();
+    await loadDiskUsage();
+  } catch(e) { toast(e.message, 'error'); }
+}
+
+async function handleModelFileSelect(input) {
+  const file = input.files[0];
+  if (!file) return;
+  await uploadModelFile(file);
+  input.value = '';
+}
+
+async function handleModelFileDrop(e) {
+  e.preventDefault();
+  document.getElementById('upload-drop-zone').classList.remove('dragover');
+  const file = e.dataTransfer.files[0];
+  if (file) await uploadModelFile(file);
+}
+
+async function uploadModelFile(file) {
+  const allowed = ['.safetensors', '.ckpt', '.bin', '.pt'];
+  const ext = '.' + file.name.split('.').pop().toLowerCase();
+  if (!allowed.includes(ext)) {
+    toast(`Unsupported file type: ${ext}`, 'error');
+    return;
+  }
+
+  const progress = document.getElementById('upload-progress');
+  const pbar = document.getElementById('upload-pbar');
+  const ptext = document.getElementById('upload-ptext');
+  progress.style.display = '';
+  pbar.style.width = '5%';
+  ptext.textContent = `Uploading ${file.name}…`;
+
+  const formData = new FormData();
+  formData.append('file', file);
+  formData.append('model_name', file.name.replace(/\.[^.]+$/, ''));
+
+  try {
+    const xhr = new XMLHttpRequest();
+    xhr.upload.onprogress = e => {
+      if (e.lengthComputable) {
+        const pct = Math.round(e.loaded / e.total * 90);
+        pbar.style.width = pct + '%';
+        ptext.textContent = `Uploading: ${(e.loaded/1024/1024).toFixed(0)} / ${(e.total/1024/1024).toFixed(0)} MB`;
+      }
+    };
+    xhr.onload = async () => {
+      pbar.style.width = '100%';
+      const data = JSON.parse(xhr.responseText);
+      if (data.ok) {
+        ptext.textContent = `✓ Imported: ${data.model.name}`;
+        toast(`✓ Model imported!`, 'success');
+        await loadLocalModels();
+        await loadDiskUsage();
+      } else {
+        ptext.textContent = `Error: ${data.error}`;
+        toast(data.error, 'error');
+      }
+      setTimeout(() => { progress.style.display = 'none'; pbar.style.width = '0%'; }, 3000);
+    };
+    xhr.onerror = () => { toast('Upload failed', 'error'); progress.style.display = 'none'; };
+    xhr.open('POST', '/api/models/import/upload');
+    xhr.send(formData);
+  } catch(e) {
+    toast(e.message, 'error');
+    progress.style.display = 'none';
+  }
+}
+
+// ── Job polling ────────────────────────────────────────
+const trackedJobs = {};
+
+function trackDownloadJob(jobId, modelId) {
+  trackedJobs[jobId] = modelId;
+  showJobProgress(jobId, modelId, 0, 'Starting…');
+  if (!modelJobPollTimer) pollDownloadJobs();
+}
+
+async function pollDownloadJobs() {
+  if (modelJobPollTimer) clearInterval(modelJobPollTimer);
+
+  const poll = async () => {
+    try {
+      const r = await fetch('/api/models/jobs');
+      const jobs = await r.json();
+      renderActiveJobs(jobs);
+
+      let anyRunning = false;
+      for (const job of jobs) {
+        if (job.status === 'running') {
+          anyRunning = true;
+          const modelId = job.model_id;
+          const prog = document.getElementById(`mpbar-${modelId}`);
+          const msg = document.getElementById(`mpmsg-${modelId}`);
+          const progDiv = document.getElementById(`mprog-${modelId}`);
+          if (progDiv) progDiv.style.display = '';
+          if (prog) prog.style.width = job.progress + '%';
+          if (msg) msg.textContent = job.message;
+        }
+        if (job.status === 'completed') {
+          const modelId = job.model_id;
+          const progDiv = document.getElementById(`mprog-${modelId}`);
+          if (progDiv) setTimeout(() => { progDiv.style.display = 'none'; }, 3000);
+          // Refresh grids
+          await loadCatalogue();
+          await loadLocalModels();
+          await loadDiskUsage();
+        }
+      }
+
+      if (!anyRunning) {
+        clearInterval(modelJobPollTimer);
+        modelJobPollTimer = null;
+      }
+    } catch(e) {}
+  };
+
+  await poll();
+  modelJobPollTimer = setInterval(poll, 2000);
+}
+
+function renderActiveJobs(jobs) {
+  const el = document.getElementById('active-jobs-list');
+  if (!el) return;
+  const running = jobs.filter(j => j.status === 'running' || j.status === 'completed');
+  if (!running.length) {
+    el.innerHTML = '<div style="color:var(--muted);font-size:12px">No active downloads.</div>';
+    return;
+  }
+  el.innerHTML = running.map(j => `
+    <div style="padding:10px;border:1px solid var(--border);border-radius:8px;margin-bottom:8px">
+      <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:6px">
+        <span>${j.description || j.model_id}</span>
+        <span style="color:${j.status==='completed'?'var(--success)':j.status==='failed'?'var(--danger)':'var(--accent2)'}">${j.status}</span>
+      </div>
+      <div class="mc-progress-bar"><div class="mc-progress-fill" style="width:${j.progress}%"></div></div>
+      <div class="mc-progress-text" style="margin-top:4px">${j.message || ''}</div>
+    </div>
+  `).join('');
+}
+
+function showJobProgress(jobId, modelId, pct, msg) {
+  const prog = document.getElementById(`mprog-${modelId}`);
+  const bar = document.getElementById(`mpbar-${modelId}`);
+  const text = document.getElementById(`mpmsg-${modelId}`);
+  if (prog) prog.style.display = '';
+  if (bar) bar.style.width = pct + '%';
+  if (text) text.textContent = msg;
+}
+
+// ──────────────────────────────────────────────────────
+// TRAINING STUDIO
+// ──────────────────────────────────────────────────────
+const TS = {
+  conceptType: null,
+  method: 'lora',
+  images: [],        // {id, path, thumb_url}
+  conceptId: null,
+  jobPollTimer: null,
+  conceptTypes: {},  // from API
+};
+
+async function openTrainingStudio() {
+  openModal('training-modal');
+  if (!Object.keys(TS.conceptTypes).length) {
+    try {
+      const r = await fetch('/api/training/concept-types');
+      TS.conceptTypes = await r.json();
+    } catch(e) {
+      TS.conceptTypes = {
+        character: { label:'Character', icon:'👤', description:'Train a character for consistent appearance.', min_images:5, recommended_images:15, tips:['Use clear references','Include varied poses'], lora_steps:1500, ti_steps:3000, dreambooth_steps:800 },
+        action:    { label:'Action/Pose', icon:'⚡', description:'Train a specific pose or gesture.', min_images:5, recommended_images:12, tips:['Show multiple angles'], lora_steps:1000 },
+        item:      { label:'Item/Prop', icon:'⚔️', description:'Train an object or prop.', min_images:4, recommended_images:10, tips:['Show from multiple angles'], lora_steps:1000 },
+        background:{ label:'Background', icon:'🏙️', description:'Train a location or environment.', min_images:6, recommended_images:20, tips:['Include varied lighting'], lora_steps:2000 },
+        style:     { label:'Art Style', icon:'🎨', description:'Train a visual style.', min_images:10, recommended_images:25, tips:['Use diverse stylised images'], lora_steps:3000 },
+      };
+    }
+  }
+  renderConceptTypeGrid();
+  resetTrainingForm();
+}
+
+function switchTrainingTab(tab, event) {
+  document.querySelectorAll('#training-tabs .model-tab').forEach(t => t.classList.remove('active'));
+  if (event) event.target.classList.add('active');
+  ['new','jobs','library'].forEach(t => {
+    const el = document.getElementById(`ttab-${t}`);
+    if (el) el.style.display = t === tab ? '' : 'none';
+  });
+  if (tab === 'jobs') loadTrainingJobs();
+  if (tab === 'library') loadConceptLibrary();
+}
+
+function renderConceptTypeGrid() {
+  const grid = document.getElementById('concept-type-grid');
+  grid.innerHTML = Object.entries(TS.conceptTypes).map(([key, cfg]) => `
+    <div class="concept-type-card ${TS.conceptType === key ? 'selected' : ''}" onclick="selectConceptType('${key}')">
+      <div class="ct-icon">${cfg.icon || '📦'}</div>
+      <div class="ct-label">${cfg.label}</div>
+      <div class="ct-desc">${cfg.description || ''}</div>
+    </div>
+  `).join('');
+}
+
+function selectConceptType(type) {
+  TS.conceptType = type;
+  TS.images = [];
+  TS.conceptId = null;
+  renderConceptTypeGrid();
+  updateStep1Summary();
+  updateTipsPanel();
+  updateImageGrid();
+  updateDefaultSteps();
+  // Open next step
+  closeWizardStep(1);
+  openWizardStep(2);
+  document.getElementById('snum-1').classList.add('done');
+}
+
+function updateStep1Summary() {
+  const cfg = TS.conceptTypes[TS.conceptType];
+  document.getElementById('ssum-1').textContent = cfg ? cfg.label + ' selected' : 'What are you training?';
+}
+
+function updateTipsPanel() {
+  const cfg = TS.conceptTypes[TS.conceptType];
+  if (!cfg) return;
+  const tips = cfg.tips || [];
+  document.getElementById('tips-list').innerHTML = tips.map(t => `<li>${t}</li>`).join('');
+  const rec = cfg.recommended_images || 10;
+  const min = cfg.min_images || 3;
+  document.getElementById('img-count-info').innerHTML =
+    `Minimum: <strong>${min}</strong> images &nbsp;·&nbsp; Recommended: <strong>${rec}</strong> for best results`;
+}
+
+function updateDefaultSteps() {
+  const cfg = TS.conceptTypes[TS.conceptType];
+  if (!cfg) return;
+  const methodKey = `${TS.method}_steps`;
+  const steps = cfg[methodKey] || 1000;
+  document.getElementById('tr-steps').value = steps;
+  document.getElementById('tr-rank').value = cfg.lora_rank || 16;
+}
+
+// ── Wizard step control ──────────────────────────────
+function toggleWizardStep(n) {
+  const el = document.getElementById(`wstep-${n}`);
+  el.classList.toggle('open');
+}
+function openWizardStep(n) {
+  document.getElementById(`wstep-${n}`).classList.add('open');
+}
+function closeWizardStep(n) {
+  document.getElementById(`wstep-${n}`).classList.remove('open');
+}
+
+// ── Image upload ──────────────────────────────────────
+function handleTrainFileSelect(input) {
+  processTrainFiles(Array.from(input.files));
+  input.value = '';
+}
+
+function handleTrainImageDrop(e) {
+  e.preventDefault();
+  e.currentTarget.style.borderColor = '';
+  processTrainFiles(Array.from(e.dataTransfer.files).filter(f => f.type.startsWith('image/')));
+}
+
+async function processTrainFiles(files) {
+  if (!TS.conceptId) TS.conceptId = 'c' + Date.now();
+
+  const formData = new FormData();
+  formData.append('concept_id', TS.conceptId);
+  formData.append('concept_type', TS.conceptType || 'character');
+  files.forEach(f => formData.append('images', f));
+
+  try {
+    const r = await fetch('/api/training/upload-images', { method: 'POST', body: formData });
+    const data = await r.json();
+    TS.conceptId = data.concept_id;
+    TS.images.push(...data.images);
+    updateImageGrid();
+    updateImageCountBadge();
+    toast(`✓ ${data.images.length} image${data.images.length !== 1 ? 's' : ''} uploaded`, 'success');
+  } catch(e) {
+    // Fallback: local preview only
+    for (const f of files) {
+      await new Promise(resolve => {
+        const reader = new FileReader();
+        reader.onload = ev => {
+          TS.images.push({ id: Date.now() + Math.random(), thumb_url: ev.target.result, path: null });
+          resolve();
+        };
+        reader.readAsDataURL(f);
+      });
+    }
+    updateImageGrid();
+    updateImageCountBadge();
+  }
+}
+
+function updateImageGrid() {
+  const grid = document.getElementById('train-img-grid');
+  const cells = TS.images.map((img, i) => `
+    <div class="train-img-cell">
+      <img src="${img.thumb_url || ''}" alt="ref ${i}">
+      <button class="del-x" onclick="removeTrainImage(${i})">✕</button>
+    </div>
+  `).join('');
+  grid.innerHTML = cells + `<div class="train-img-add" onclick="document.getElementById('train-file-input').click()">
+    <span style="font-size:22px">+</span><span>Add more</span>
+  </div>`;
+}
+
+function removeTrainImage(idx) {
+  TS.images.splice(idx, 1);
+  updateImageGrid();
+  updateImageCountBadge();
+}
+
+function updateImageCountBadge() {
+  const n = TS.images.length;
+  const cfg = TS.conceptTypes[TS.conceptType] || {};
+  const min = cfg.min_images || 3;
+  const rec = cfg.recommended_images || 10;
+  let cls = n < min ? 'count-bad' : n < rec ? 'count-ok' : 'count-good';
+  let label = n < min ? `${n} / ${min} min` : n < rec ? `${n} — add more for best results` : `${n} ✓ Great!`;
+  document.getElementById('ssum-2').textContent = `${n} image${n !== 1 ? 's' : ''} uploaded`;
+  if (n >= min) document.getElementById('snum-2').classList.add('done');
+}
+
+// ── Name & trigger ────────────────────────────────────
+function autoTrigger() {
+  const name = document.getElementById('tr-name').value.trim();
+  const type = TS.conceptType || 'char';
+  const suffix = { character:'char', action:'action', item:'item', background:'bg', style:'style' }[type] || 'concept';
+  const trigger = name.toLowerCase().replace(/\s+/g, '_').replace(/[^a-z0-9_]/g, '') + '_' + suffix;
+  document.getElementById('tr-trigger').value = trigger;
+  document.getElementById('trigger-preview').textContent = trigger || 'your_trigger';
+  updateStep3Summary();
+}
+
+function updateStep3Summary() {
+  const name = document.getElementById('tr-name').value.trim();
+  const trigger = document.getElementById('tr-trigger').value.trim();
+  document.getElementById('ssum-3').textContent = name ? `"${name}" → ${trigger}` : 'Set identity';
+  if (name && trigger) document.getElementById('snum-3').classList.add('done');
+}
+
+// ── Method selection ──────────────────────────────────
+function selectMethod(method, card) {
+  TS.method = method;
+  document.querySelectorAll('.method-card').forEach(c => c.classList.remove('selected'));
+  card.classList.add('selected');
+  document.getElementById('ssum-4').textContent = { lora:'LoRA', ti:'Textual Inversion', dreambooth:'DreamBooth' }[method] + ' selected';
+  document.getElementById('snum-4').classList.add('done');
+  document.getElementById('prior-pres-section').style.display = method === 'dreambooth' ? '' : 'none';
+  updateDefaultSteps();
+}
+
+function resetTrainingForm() {
+  TS.conceptType = null; TS.images = []; TS.conceptId = null; TS.method = 'lora';
+  renderConceptTypeGrid();
+  document.getElementById('train-img-grid').innerHTML = '';
+  document.getElementById('tr-name').value = '';
+  document.getElementById('tr-trigger').value = '';
+  document.getElementById('tr-desc').value = '';
+  document.getElementById('ssum-1').textContent = 'What are you training?';
+  document.getElementById('ssum-2').textContent = '0 images uploaded';
+  document.getElementById('ssum-3').textContent = 'Set identity';
+  document.getElementById('ssum-4').textContent = 'LoRA recommended';
+  ['1','2','3','4','5'].forEach(n => {
+    document.getElementById(`snum-${n}`).classList.remove('done');
+    if (n !== '1') document.getElementById(`wstep-${n}`).classList.remove('open');
+  });
+  document.getElementById('wstep-1').classList.add('open');
+}
+
+// ── Launch ────────────────────────────────────────────
+async function launchTraining() {
+  const name = document.getElementById('tr-name').value.trim();
+  const trigger = document.getElementById('tr-trigger').value.trim();
+  const cfg = TS.conceptTypes[TS.conceptType] || {};
+
+  if (!TS.conceptType) { toast('Choose a concept type first', 'error'); openWizardStep(1); return; }
+  if (TS.images.length < (cfg.min_images || 3)) {
+    toast(`Need at least ${cfg.min_images || 3} images`, 'error'); openWizardStep(2); return;
+  }
+  if (!name) { toast('Enter a concept name', 'error'); openWizardStep(3); return; }
+  if (!trigger) { toast('Set a trigger word', 'error'); openWizardStep(3); return; }
+
+  const imagePaths = TS.images.filter(i => i.path).map(i => i.path);
+  if (!imagePaths.length) {
+    toast('Images must be uploaded to server first (refresh and re-upload)', 'error'); return;
+  }
+
+  const payload = {
+    concept_id: TS.conceptId,
+    concept_name: name,
+    concept_type: TS.conceptType,
+    trigger_word: trigger,
+    method: TS.method,
+    image_paths: imagePaths,
+    steps: parseInt(document.getElementById('tr-steps').value),
+    lora_rank: parseInt(document.getElementById('tr-rank').value),
+    learning_rate: parseFloat(document.getElementById('tr-lr').value),
+    resolution: parseInt(document.getElementById('tr-resolution').value),
+    batch_size: parseInt(document.getElementById('tr-batch').value),
+    gradient_accumulation: parseInt(document.getElementById('tr-accum').value),
+    save_every_n_steps: parseInt(document.getElementById('tr-save-every').value),
+    seed: parseInt(document.getElementById('tr-seed').value),
+    augment_flip: document.getElementById('tr-aug-flip').checked,
+    augment_crop: document.getElementById('tr-aug-crop').checked,
+    augment_color: document.getElementById('tr-aug-color').checked,
+    prior_preservation: document.getElementById('tr-prior')?.checked || false,
+    num_class_images: parseInt(document.getElementById('tr-num-class')?.value || 20),
+    description: document.getElementById('tr-desc').value,
+  };
+
+  document.getElementById('train-launch-status').textContent = 'Starting job...';
+  try {
+    const r = await fetch('/api/training/start', {
+      method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(payload)
+    });
+    const data = await r.json();
+    if (data.error) { toast(data.error, 'error'); document.getElementById('train-launch-status').textContent = data.error; return; }
+
+    toast(`🚀 Training started! Trigger: ${data.trigger_word}`, 'success');
+    document.getElementById('train-launch-status').textContent = `Job started: ${data.job_id}`;
+
+    // Switch to jobs tab
+    switchTrainingTab('jobs', null);
+    document.querySelectorAll('#training-tabs .model-tab')[1].classList.add('active');
+    document.querySelectorAll('#training-tabs .model-tab')[0].classList.remove('active');
+
+    startJobPolling();
+    resetTrainingForm();
+  } catch(e) {
+    toast('Failed to start training: ' + e.message, 'error');
+    document.getElementById('train-launch-status').textContent = 'Error: ' + e.message;
+  }
+}
+
+// ── Jobs ──────────────────────────────────────────────
+const expandedJobs = new Set();
+
+async function loadTrainingJobs() {
+  const el = document.getElementById('training-jobs-list');
+  try {
+    const r = await fetch('/api/training/jobs');
+    const jobs = await r.json();
+    if (!jobs.length) {
+      el.innerHTML = '<div style="text-align:center;color:var(--muted);padding:24px">No training jobs yet. Start a new training run!</div>';
+      return;
+    }
+    // Sort: running first, then by date desc
+    jobs.sort((a, b) => {
+      const order = { running:0, queued:1, completed:2, failed:3, cancelled:4 };
+      const ao = order[a.status] ?? 5, bo = order[b.status] ?? 5;
+      return ao !== bo ? ao - bo : (b.created_at || '').localeCompare(a.created_at || '');
+    });
+    el.innerHTML = jobs.map(j => renderJobCard(j)).join('');
+
+    // Update running badge
+    const running = jobs.filter(j => j.status === 'running' || j.status === 'queued').length;
+    const badge = document.getElementById('running-jobs-badge');
+    if (running > 0) { badge.textContent = running; badge.style.display = ''; }
+    else badge.style.display = 'none';
+  } catch(e) {
+    el.innerHTML = '<div style="color:var(--muted)">Could not load jobs — is the server running?</div>';
+  }
+}
+
+function renderJobCard(j) {
+  const typeIcons = { character:'👤', action:'⚡', item:'⚔️', background:'🏙️', style:'🎨' };
+  const icon = typeIcons[j.concept_type] || '📦';
+  const pilClass = `pill-${j.status}`;
+  const pilLabel = { running:'⚙ Running', queued:'⏳ Queued', completed:'✓ Done', failed:'✗ Failed', cancelled:'— Cancelled' }[j.status] || j.status;
+  const barClass = j.status === 'completed' ? 'done' : j.status === 'failed' ? 'fail' : '';
+  const isExpanded = expandedJobs.has(j.job_id);
+  const log = (j.log || []).slice(-30).join('\n');
+  const elapsed = j.started_at ? formatElapsed(j.started_at, j.completed_at) : '';
+
+  return `<div class="job-card ${j.status} ${isExpanded ? 'expanded' : ''}" id="jcard-${j.job_id}">
+    <div class="job-header">
+      <span class="job-type-icon">${icon}</span>
+      <div class="job-info">
+        <div class="job-name">${j.concept_name || j.concept_id || 'Unnamed'}</div>
+        <div class="job-meta">
+          ${j.concept_type || ''} · ${j.method?.toUpperCase() || ''} · ${j.total_steps || 0} steps
+          ${elapsed ? '· ' + elapsed : ''}
+          ${j.loss ? `· <span class="loss-chip">loss: ${j.loss}</span>` : ''}
+        </div>
+      </div>
+      <span class="job-status-pill ${pilClass}">${pilLabel}</span>
+    </div>
+    <div class="job-progress-bar">
+      <div class="job-progress-fill ${barClass}" style="width:${j.progress || 0}%"></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:4px">
+      <span>Step ${j.current_step || 0} / ${j.total_steps || 0}</span>
+      <span>${j.progress || 0}%</span>
+    </div>
+    ${j.trigger_word ? `<div style="font-size:11px;margin-bottom:6px">Trigger: <code style="background:var(--ink);color:var(--accent2);padding:2px 5px;border-radius:3px">${j.trigger_word}</code></div>` : ''}
+    <div class="job-log" id="jlog-${j.job_id}">${log}</div>
+    <div class="job-actions">
+      <button class="btn btn-sm btn-secondary" onclick="toggleJobLog('${j.job_id}')">
+        ${isExpanded ? 'Hide Log' : 'Show Log'}
+      </button>
+      ${j.status === 'running' || j.status === 'queued' ? `<button class="btn btn-sm btn-danger" onclick="cancelJob('${j.job_id}')">Cancel</button>` : ''}
+      ${j.status === 'completed' ? `<button class="btn btn-sm btn-primary" onclick="copyTrigger('${j.trigger_word}')">📋 Copy Trigger</button>` : ''}
+      ${j.output_path ? `<button class="btn btn-sm btn-secondary" onclick="toast('Saved to: ${j.output_path}','info')">📁 Path</button>` : ''}
+      <button class="btn btn-sm btn-secondary" style="margin-left:auto" onclick="deleteJob('${j.job_id}')">🗑</button>
+    </div>
+  </div>`;
+}
+
+function toggleJobLog(jobId) {
+  if (expandedJobs.has(jobId)) expandedJobs.delete(jobId);
+  else expandedJobs.add(jobId);
+  const card = document.getElementById(`jcard-${jobId}`);
+  if (card) card.classList.toggle('expanded');
+  // Scroll log to bottom
+  const log = document.getElementById(`jlog-${jobId}`);
+  if (log) log.scrollTop = log.scrollHeight;
+}
+
+async function cancelJob(jobId) {
+  await fetch(`/api/training/jobs/${jobId}/cancel`, { method: 'POST' });
+  toast('Job cancelled', 'info');
+  loadTrainingJobs();
+}
+
+async function deleteJob(jobId) {
+  await fetch(`/api/training/jobs/${jobId}`, { method: 'DELETE' });
+  loadTrainingJobs();
+}
+
+function copyTrigger(trigger) {
+  navigator.clipboard.writeText(trigger).then(() => toast(`Copied: ${trigger}`, 'success'));
+}
+
+function formatElapsed(start, end) {
+  const s = new Date(start), e = end ? new Date(end) : new Date();
+  const sec = Math.round((e - s) / 1000);
+  if (sec < 60) return `${sec}s`;
+  if (sec < 3600) return `${Math.floor(sec/60)}m ${sec%60}s`;
+  return `${Math.floor(sec/3600)}h ${Math.floor((sec%3600)/60)}m`;
+}
+
+function startJobPolling() {
+  if (TS.jobPollTimer) return;
+  TS.jobPollTimer = setInterval(async () => {
+    const el = document.getElementById('ttab-jobs');
+    if (!el || el.style.display === 'none') return;
+    const r = await fetch('/api/training/jobs').catch(() => null);
+    if (!r) return;
+    const jobs = await r.json();
+    const running = jobs.some(j => j.status === 'running' || j.status === 'queued');
+    document.getElementById('training-jobs-list').innerHTML = jobs.length
+      ? jobs.map(j => renderJobCard(j)).join('')
+      : '<div style="text-align:center;color:var(--muted);padding:24px">No training jobs yet.</div>';
+    if (!running) { clearInterval(TS.jobPollTimer); TS.jobPollTimer = null; }
+    // Scroll logs for expanded cards
+    expandedJobs.forEach(id => {
+      const log = document.getElementById(`jlog-${id}`);
+      if (log) log.scrollTop = log.scrollHeight;
+    });
+  }, 2500);
+}
+
+// ── Concept Library ────────────────────────────────────
+async function loadConceptLibrary() {
+  const grid = document.getElementById('concept-library-grid');
+  try {
+    const r = await fetch('/api/training/concepts');
+    const concepts = await r.json();
+    if (!concepts.length) {
+      grid.innerHTML = '<div style="color:var(--muted);font-size:13px;grid-column:span 3;text-align:center;padding:24px">No trained concepts yet. Complete a training run to see your concepts here.</div>';
+      return;
+    }
+    const typeIcons = { character:'👤', action:'⚡', item:'⚔️', background:'🏙️', style:'🎨', unknown:'📦' };
+    grid.innerHTML = concepts.map(c => {
+      const icon = typeIcons[c.concept_type] || '📦';
+      const previews = (c.preview_images || []).slice(0, 3).map((p, i) =>
+        `<img class="cc-preview" src="/api/training/concepts/${c.concept_id}/previews/${i}" alt="preview" onerror="this.style.display='none'">`
+      ).join('');
+      return `<div class="concept-card">
+        <div class="cc-type">${icon}</div>
+        <div class="cc-name">${c.name || c.concept_id}</div>
+        <div><span class="cc-trigger">${c.trigger_word || '—'}</span></div>
+        <div class="cc-meta">
+          ${c.concept_type || ''} · ${(c.method || 'lora').toUpperCase()}
+          ${c.size_mb ? `· ${c.size_mb} MB` : ''}
+        </div>
+        ${previews ? `<div class="cc-previews">${previews}</div>` : ''}
+        <div class="cc-actions">
+          <button class="btn btn-sm btn-primary" onclick="copyTrigger('${c.trigger_word}')">📋 Copy</button>
+          <button class="btn btn-sm btn-secondary" onclick="insertTriggerToPrompt('${c.trigger_word}')">➕ Use</button>
+          <button class="btn btn-sm btn-danger" onclick="deleteConcept('${c.concept_id || c.name}')">🗑</button>
+        </div>
+      </div>`;
+    }).join('');
+  } catch(e) {
+    grid.innerHTML = '<div style="color:var(--muted)">Server not reachable.</div>';
+  }
+}
+
+async function deleteConcept(conceptId) {
+  if (!confirm('Delete this trained concept? This removes the weights from disk.')) return;
+  await fetch(`/api/training/concepts/${conceptId}`, { method: 'DELETE' });
+  toast('Concept deleted', 'success');
+  loadConceptLibrary();
+}
+
+function insertTriggerToPrompt(trigger) {
+  const el = document.getElementById('prompt-input');
+  if (!el) return;
+  const cur = el.value.trim();
+  el.value = cur ? cur + ', ' + trigger : trigger;
+  closeModal('training-modal');
+  toast(`Added "${trigger}" to prompt`, 'success');
+}
+
+// Start
+init();
+resizeCanvas();
+startJobPolling();
+</script>
+</body>
+</html>

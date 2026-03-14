@@ -1,0 +1,39 @@
+# Webtoon Studio - Python Requirements
+# Install with: pip install -r requirements.txt
+
+# Core web framework
+flask>=2.3.0
+flask-cors>=4.0.0      # Optional, for development
+
+# Image processing (always required)
+Pillow>=10.0.0
+numpy>=1.24.0
+
+# ─── AI Generation (optional but recommended) ───────────────────────────
+# These enable actual AI image generation.
+# Without these, the app runs in "Demo Mode" (composition only).
+
+# PyTorch - CPU version (lighter, slower):
+# pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+
+# PyTorch - CUDA 11.8 (NVIDIA GPU, faster):
+# pip install torch torchvision --index-url https://download.pytorch.org/whl/cu118
+
+# PyTorch - CUDA 12.1 (newer NVIDIA GPU):
+# pip install torch torchvision --index-url https://download.pytorch.org/whl/cu121
+
+# After installing torch, install these:
+# diffusers>=0.21.0     # Stable Diffusion pipelines
+# transformers>=4.30.0  # CLIP, text encoders
+# accelerate>=0.20.0    # Mixed precision training
+# safetensors>=0.3.0    # Faster model loading
+# xformers>=0.0.21      # Memory efficient attention (GPU only, optional)
+
+# ─── Character Training (optional) ──────────────────────────────────────
+# Required for LoRA/Textual Inversion character training:
+# The above diffusers + transformers + accelerate packages cover this.
+# Additional:
+# datasets>=2.14.0      # Optional, for dataset management
+
+# ─── Hugging Face Hub (for model downloading) ────────────────────────────
+huggingface_hub>=0.17.0

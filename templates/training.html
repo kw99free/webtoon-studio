@@ -1,0 +1,2132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Training Studio — Webtoon Studio</title>
+<link rel="icon" href="/favicon.ico" type="image/x-icon">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@400;600;700;800;900&display=swap');
+
+:root {
+  --ink: #1a1520;
+  --panel: #f7f5fc;
+  --panel2: #ede8f8;
+  --accent: #7c3aed;
+  --accent2: #f59e0b;
+  --accent3: #ec4899;
+  --success: #10b981;
+  --danger: #ef4444;
+  --info: #3b82f6;
+  --text: #2d2540;
+  --muted: #7c6f99;
+  --border: #c4b8e8;
+  --radius: 12px;
+  --shadow: 3px 3px 0 var(--ink);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Nunito', sans-serif;
+  background: #1a1520;
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ─── Header ─── */
+#header {
+  background: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 24px;
+  height: 56px;
+  border-bottom: 3px solid var(--accent);
+  flex-shrink: 0;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+.logo {
+  font-family: 'Bangers', cursive;
+  font-size: 22px;
+  letter-spacing: 2px;
+  color: var(--accent2);
+  text-decoration: none;
+  text-shadow: 1px 1px 0 var(--accent3);
+  flex-shrink: 0;
+}
+.page-title {
+  font-family: 'Bangers', cursive;
+  font-size: 20px;
+  color: rgba(255,255,255,0.9);
+  letter-spacing: 2px;
+}
+.header-right { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+.header-link {
+  color: rgba(255,255,255,0.6);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 2px solid transparent;
+  transition: all 0.15s;
+}
+.header-link:hover { color: #fff; border-color: rgba(124,58,237,0.5); }
+#status-pill {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 20px;
+  border: 2px solid;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.pill-demo { background: rgba(245,158,11,0.2); color: var(--accent2); border-color: var(--accent2); }
+.pill-full { background: rgba(16,185,129,0.2); color: var(--success); border-color: var(--success); }
+
+/* ─── Layout ─── */
+#main {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 300px 1fr 320px;
+  overflow: hidden;
+  height: calc(100vh - 56px);
+}
+
+/* ─── Left: Concept Library ─── */
+#library {
+  background: var(--ink);
+  border-right: 2px solid rgba(124,58,237,0.3);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.lib-header {
+  padding: 14px 16px 10px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+.lib-title {
+  font-family: 'Bangers', cursive;
+  font-size: 18px;
+  color: var(--accent2);
+  letter-spacing: 1px;
+}
+.lib-new-btn {
+  background: var(--accent);
+  border: 2px solid var(--accent);
+  color: #fff;
+  font-family: 'Nunito', sans-serif;
+  font-weight: 800;
+  font-size: 12px;
+  padding: 5px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  box-shadow: 2px 2px 0 rgba(0,0,0,0.4);
+  transition: all 0.15s;
+}
+.lib-new-btn:hover { background: #6d28d9; transform: translate(-1px,-1px); box-shadow: 3px 3px 0 rgba(0,0,0,0.4); }
+
+/* Filter pills */
+.lib-filters {
+  display: flex;
+  gap: 4px;
+  padding: 8px 12px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  flex-shrink: 0;
+}
+.filter-pill {
+  padding: 3px 10px;
+  border-radius: 20px;
+  border: 1px solid rgba(255,255,255,0.15);
+  background: transparent;
+  color: rgba(255,255,255,0.5);
+  font-family: 'Nunito', sans-serif;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.15s;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.filter-pill:hover { border-color: var(--accent); color: rgba(255,255,255,0.8); }
+.filter-pill.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+#concept-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px;
+}
+#concept-list::-webkit-scrollbar { width: 3px; }
+#concept-list::-webkit-scrollbar-thumb { background: rgba(124,58,237,0.4); border-radius: 2px; }
+
+.concept-card {
+  background: rgba(255,255,255,0.04);
+  border: 1.5px solid rgba(255,255,255,0.08);
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 6px;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+}
+.concept-card:hover { border-color: rgba(124,58,237,0.5); background: rgba(124,58,237,0.1); }
+.concept-card.active { border-color: var(--accent2); background: rgba(245,158,11,0.1); }
+.cc-row { display: flex; align-items: center; gap: 8px; }
+.cc-icon { font-size: 20px; flex-shrink: 0; }
+.cc-info { flex: 1; min-width: 0; }
+.cc-name { font-size: 13px; font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cc-meta { font-size: 11px; color: rgba(255,255,255,0.4); margin-top: 1px; }
+.cc-status {
+  font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 4px;
+  text-transform: uppercase; letter-spacing: 0.5px; flex-shrink: 0;
+}
+.st-completed { background: rgba(16,185,129,0.25); color: var(--success); }
+.st-running { background: rgba(245,158,11,0.25); color: var(--accent2); }
+.st-queued { background: rgba(124,58,237,0.25); color: #a78bfa; }
+.st-failed { background: rgba(239,68,68,0.25); color: var(--danger); }
+.st-new { background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.5); }
+.cc-trigger {
+  margin-top: 5px;
+  font-size: 10px;
+  font-family: monospace;
+  color: var(--accent2);
+  background: rgba(245,158,11,0.1);
+  padding: 2px 6px;
+  border-radius: 4px;
+  display: inline-block;
+}
+.cc-mini-prog {
+  margin-top: 6px;
+  height: 3px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.cc-mini-prog-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  border-radius: 2px;
+  transition: width 0.4s;
+}
+
+/* ─── Centre: Wizard / Detail ─── */
+#centre {
+  background: var(--panel);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Wizard steps bar */
+#wizard-steps {
+  background: #fff;
+  border-bottom: 2px solid var(--border);
+  display: flex;
+  padding: 0 24px;
+  gap: 0;
+  flex-shrink: 0;
+}
+.wstep {
+  padding: 14px 20px 12px;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--muted);
+  border-bottom: 3px solid transparent;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+.wstep .snum {
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  background: var(--panel2);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  transition: all 0.15s;
+}
+.wstep.active { color: var(--accent); border-bottom-color: var(--accent); }
+.wstep.active .snum { background: var(--accent); color: #fff; }
+.wstep.done { color: var(--success); }
+.wstep.done .snum { background: var(--success); color: #fff; }
+
+#wizard-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px;
+}
+#wizard-body::-webkit-scrollbar { width: 4px; }
+#wizard-body::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+/* Wizard panels */
+.wizard-panel { display: none; }
+.wizard-panel.visible { display: block; }
+
+.section-title {
+  font-family: 'Bangers', cursive;
+  font-size: 26px;
+  color: var(--accent);
+  letter-spacing: 1px;
+  margin-bottom: 6px;
+}
+.section-sub { font-size: 13px; color: var(--muted); margin-bottom: 20px; line-height: 1.6; }
+
+/* Type cards */
+.type-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.type-card {
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 12px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  background: #fff;
+  position: relative;
+}
+.type-card:hover { border-color: var(--accent); background: rgba(124,58,237,0.04); transform: translateY(-2px); }
+.type-card.selected { border-color: var(--accent); background: rgba(124,58,237,0.08); box-shadow: 0 0 0 3px rgba(124,58,237,0.15); }
+.type-card .t-icon { font-size: 36px; margin-bottom: 8px; }
+.type-card .t-label { font-weight: 800; font-size: 13px; color: var(--text); margin-bottom: 4px; }
+.type-card .t-desc { font-size: 11px; color: var(--muted); line-height: 1.4; }
+.type-card .t-min { font-size: 10px; font-weight: 800; margin-top: 6px; color: var(--accent); }
+.type-card.selected::after {
+  content: '✓';
+  position: absolute;
+  top: 8px; right: 8px;
+  width: 18px; height: 18px;
+  background: var(--accent);
+  color: #fff;
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* Method cards */
+.method-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px; }
+.method-card {
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  cursor: pointer;
+  transition: all 0.2s;
+  background: #fff;
+}
+.method-card:hover { border-color: var(--accent); }
+.method-card.selected { border-color: var(--accent); background: rgba(124,58,237,0.06); }
+.method-card .m-name { font-weight: 800; font-size: 14px; color: var(--text); margin-bottom: 4px; }
+.method-card .m-badge {
+  display: inline-block;
+  font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 4px;
+  text-transform: uppercase; margin-bottom: 6px;
+}
+.badge-recommended { background: rgba(16,185,129,0.15); color: var(--success); }
+.badge-balanced { background: rgba(59,130,246,0.15); color: var(--info); }
+.badge-advanced { background: rgba(245,158,11,0.15); color: var(--accent2); }
+.method-card .m-desc { font-size: 12px; color: var(--muted); line-height: 1.5; }
+.method-card .m-pros { margin-top: 8px; }
+.method-card .m-pro { font-size: 11px; color: var(--success); display: flex; gap: 4px; align-items: flex-start; }
+.method-card .m-con { font-size: 11px; color: var(--muted); display: flex; gap: 4px; align-items: flex-start; }
+
+/* Image upload grid */
+.upload-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.upload-thumb {
+  aspect-ratio: 1;
+  border: 2px dashed var(--border);
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 11px;
+  color: var(--muted);
+  transition: all 0.2s;
+  gap: 4px;
+  background: var(--panel);
+}
+.upload-thumb:hover { border-color: var(--accent); color: var(--accent); background: rgba(124,58,237,0.04); }
+.upload-thumb.dragover { border-color: var(--accent); background: rgba(124,58,237,0.08); }
+.upload-img-wrap {
+  aspect-ratio: 1;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 2px solid var(--border);
+  position: relative;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+.upload-img-wrap:hover { border-color: var(--danger); }
+.upload-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.upload-img-wrap .del-overlay {
+  position: absolute; inset: 0;
+  background: rgba(239,68,68,0.7);
+  display: none;
+  align-items: center; justify-content: center;
+  font-size: 20px; color: #fff; font-weight: 800;
+}
+.upload-img-wrap:hover .del-overlay { display: flex; }
+
+.server-pending-badge {
+  position: absolute;
+  top: 4px; right: 4px;
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  background: rgba(245,158,11,0.9);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 9px;
+  pointer-events: none;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.4);
+}
+
+
+  position: absolute;
+  bottom: 4px; right: 4px;
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 900; color: #fff;
+  pointer-events: none;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.4);
+}
+.size-label {
+  position: absolute;
+  bottom: 4px; left: 4px;
+  background: rgba(0,0,0,0.6);
+  color: #fff;
+  font-size: 9px;
+  font-weight: 800;
+  padding: 1px 4px;
+  border-radius: 3px;
+  pointer-events: none;
+  white-space: nowrap;
+  max-width: calc(100% - 32px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.resize-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+  margin-bottom: 4px;
+}
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: var(--muted);
+  font-weight: 700;
+}
+.legend-dot {
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 8px; font-weight: 900; color: #fff;
+  flex-shrink: 0;
+}
+
+.img-count-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 16px;
+}
+.img-count-bar.ok { background: rgba(16,185,129,0.1); color: var(--success); border: 1px solid rgba(16,185,129,0.3); }
+.img-count-bar.warn { background: rgba(245,158,11,0.1); color: var(--accent2); border: 1px solid rgba(245,158,11,0.3); }
+.img-count-bar.err { background: rgba(239,68,68,0.1); color: var(--danger); border: 1px solid rgba(239,68,68,0.3); }
+
+/* Tips box */
+.tips-box {
+  background: rgba(59,130,246,0.08);
+  border: 1px solid rgba(59,130,246,0.25);
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin-bottom: 16px;
+}
+.tips-box h4 { font-size: 12px; font-weight: 800; color: var(--info); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+.tips-box li { font-size: 12px; color: var(--text); margin-bottom: 4px; line-height: 1.5; list-style: none; display: flex; gap: 6px; }
+.tips-box li::before { content: '→'; color: var(--info); flex-shrink: 0; }
+
+/* Form fields */
+.field-group { margin-bottom: 16px; }
+.field-group label { display: block; font-size: 12px; font-weight: 800; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+.field-group input, .field-group textarea, .field-group select {
+  width: 100%;
+  background: #fff;
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-family: 'Nunito', sans-serif;
+  font-size: 13px;
+  color: var(--text);
+  transition: border-color 0.15s;
+  outline: none;
+}
+.field-group input:focus, .field-group textarea:focus, .field-group select:focus { border-color: var(--accent); }
+.field-group textarea { resize: vertical; min-height: 60px; }
+.field-hint { font-size: 11px; color: var(--muted); margin-top: 4px; line-height: 1.4; }
+
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+
+/* Slider field */
+.slider-field { margin-bottom: 14px; }
+.slider-field .sf-label { display: flex; justify-content: space-between; font-size: 12px; font-weight: 800; color: var(--muted); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.5px; }
+.slider-field .sf-val { color: var(--accent); }
+input[type="range"] { width: 100%; accent-color: var(--accent); height: 4px; padding: 0; border: none; background: var(--panel2); border-radius: 2px; }
+
+/* Toggle row */
+.toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border); }
+.toggle-row:last-child { border-bottom: none; }
+.toggle-row .tr-label { font-size: 13px; font-weight: 700; color: var(--text); }
+.toggle-row .tr-hint { font-size: 11px; color: var(--muted); }
+.toggle { position: relative; width: 36px; height: 20px; }
+.toggle input { opacity: 0; width: 0; height: 0; position: absolute; }
+.toggle-track { position: absolute; inset: 0; background: var(--border); border-radius: 10px; cursor: pointer; transition: background 0.2s; }
+.toggle input:checked + .toggle-track { background: var(--accent); }
+.toggle-thumb { position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; background: #fff; border-radius: 50%; transition: transform 0.2s; pointer-events: none; }
+.toggle input:checked ~ .toggle-thumb { transform: translateX(16px); }
+
+/* Wizard nav */
+.wizard-nav {
+  background: #fff;
+  border-top: 2px solid var(--border);
+  padding: 12px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-shrink: 0;
+}
+.wbtn {
+  padding: 10px 22px;
+  border-radius: 8px;
+  border: 2px solid var(--ink);
+  font-family: 'Nunito', sans-serif;
+  font-weight: 800;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.15s;
+  box-shadow: var(--shadow);
+}
+.wbtn:hover { transform: translate(-1px,-1px); box-shadow: 4px 4px 0 var(--ink); }
+.wbtn:active { transform: translate(1px,1px); box-shadow: 2px 2px 0 var(--ink); }
+.wbtn-primary { background: var(--accent); color: #fff; }
+.wbtn-success { background: var(--success); color: #fff; }
+.wbtn-secondary { background: var(--panel); color: var(--text); }
+.wbtn-train {
+  background: linear-gradient(135deg, var(--accent), var(--accent3));
+  color: #fff;
+  font-size: 15px;
+  padding: 12px 28px;
+  letter-spacing: 0.5px;
+}
+
+/* ─── Right: Progress & Trained ─── */
+#right-panel {
+  background: #fff;
+  border-left: 2px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.rp-tabs { display: flex; border-bottom: 2px solid var(--border); flex-shrink: 0; }
+.rp-tab {
+  flex: 1;
+  padding: 12px 8px;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--muted);
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  border-bottom: 3px solid transparent;
+  transition: all 0.15s;
+  font-family: 'Nunito', sans-serif;
+}
+.rp-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+.rp-tab:hover:not(.active) { color: var(--text); }
+
+.rp-content { flex: 1; overflow-y: auto; padding: 16px; }
+.rp-content::-webkit-scrollbar { width: 4px; }
+.rp-content::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+/* Job card */
+.job-card {
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+  margin-bottom: 10px;
+  transition: border-color 0.2s;
+}
+.job-card.running { border-color: var(--accent2); }
+.job-card.completed { border-color: var(--success); }
+.job-card.failed { border-color: var(--danger); }
+.jc-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px; }
+.jc-name { font-weight: 800; font-size: 13px; color: var(--text); }
+.jc-type { font-size: 10px; font-weight: 800; text-transform: uppercase; color: var(--muted); }
+.jc-status {
+  font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.5px;
+}
+.jc-prog-wrap { background: var(--panel2); border-radius: 20px; height: 6px; overflow: hidden; margin: 6px 0; }
+.jc-prog-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); border-radius: 20px; transition: width 0.4s; }
+.jc-stats { display: flex; gap: 12px; font-size: 11px; color: var(--muted); margin: 4px 0; }
+.jc-log-toggle { font-size: 11px; color: var(--accent); cursor: pointer; font-weight: 700; }
+.jc-log { display: none; }
+.jc-log.open { display: block; }
+.jc-log-inner {
+  background: var(--ink);
+  border-radius: 6px;
+  padding: 8px;
+  max-height: 120px;
+  overflow-y: auto;
+  font-family: monospace;
+  font-size: 10px;
+  color: rgba(255,255,255,0.7);
+  margin-top: 6px;
+  line-height: 1.6;
+}
+.jc-actions { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+.jc-btn {
+  font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 6px;
+  border: 1.5px solid var(--border); cursor: pointer; background: var(--panel);
+  color: var(--muted); font-family: 'Nunito', sans-serif; transition: all 0.15s;
+}
+.jc-btn:hover { background: var(--panel2); color: var(--text); }
+.jc-btn.danger:hover { background: rgba(239,68,68,0.1); border-color: var(--danger); color: var(--danger); }
+.jc-btn.primary:hover { background: rgba(124,58,237,0.1); border-color: var(--accent); color: var(--accent); }
+
+/* Trained concept card */
+.trained-card {
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+  margin-bottom: 10px;
+  transition: all 0.2s;
+}
+.trained-card:hover { border-color: var(--accent); }
+.tc-header { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 8px; }
+.tc-icon { font-size: 28px; flex-shrink: 0; }
+.tc-info { flex: 1; min-width: 0; }
+.tc-name { font-weight: 800; font-size: 14px; color: var(--text); }
+.tc-type { font-size: 11px; color: var(--muted); }
+.tc-trigger {
+  font-family: monospace;
+  font-size: 12px;
+  background: rgba(124,58,237,0.1);
+  color: var(--accent);
+  padding: 4px 8px;
+  border-radius: 6px;
+  margin-bottom: 8px;
+  display: inline-block;
+  border: 1px solid rgba(124,58,237,0.2);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.tc-trigger:hover { background: rgba(124,58,237,0.2); }
+.tc-meta { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+.tc-tag { font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 4px; background: var(--panel2); color: var(--muted); }
+.tc-previews { display: flex; gap: 4px; margin-bottom: 8px; }
+.tc-previews img { width: 56px; height: 56px; object-fit: cover; border-radius: 6px; border: 1.5px solid var(--border); cursor: pointer; transition: border-color 0.15s; }
+.tc-previews img:hover { border-color: var(--accent); }
+.tc-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.tc-btn {
+  flex: 1; min-width: 60px;
+  font-size: 11px; font-weight: 800; padding: 5px 8px;
+  border-radius: 6px; border: 1.5px solid var(--ink); cursor: pointer;
+  font-family: 'Nunito', sans-serif; transition: all 0.15s;
+  box-shadow: 1px 1px 0 var(--ink); text-align: center;
+}
+.tc-btn:hover { transform: translate(-1px,-1px); box-shadow: 2px 2px 0 var(--ink); }
+.tc-btn.use { background: var(--accent); color: #fff; }
+.tc-btn.del { background: #fff; color: var(--danger); border-color: var(--danger); }
+
+/* Review panel */
+.review-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.review-item { background: var(--panel2); border-radius: 8px; padding: 10px 12px; }
+.review-item .ri-label { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); margin-bottom: 3px; }
+.review-item .ri-val { font-size: 14px; font-weight: 800; color: var(--text); }
+
+.est-card {
+  background: rgba(124,58,237,0.08);
+  border: 1px solid rgba(124,58,237,0.25);
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin-bottom: 16px;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 12px;
+}
+.est-item .e-label { font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+.est-item .e-val { font-size: 16px; font-weight: 900; color: var(--accent); margin-top: 2px; }
+
+/* Toast */
+#toast {
+  position: fixed;
+  bottom: 24px; right: 24px;
+  background: var(--ink);
+  color: #fff;
+  padding: 12px 20px;
+  border-radius: 10px;
+  border-left: 4px solid var(--accent);
+  font-size: 13px; font-weight: 700;
+  z-index: 999;
+  transition: all 0.3s;
+  opacity: 0; transform: translateY(20px);
+  pointer-events: none;
+  max-width: 320px;
+}
+#toast.show { opacity: 1; transform: translateY(0); }
+#toast.error { border-color: var(--danger); }
+#toast.success { border-color: var(--success); }
+#toast.info { border-color: var(--info); }
+
+/* Image lightbox */
+#lightbox {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.85);
+  display: none; align-items: center; justify-content: center;
+  z-index: 900;
+  cursor: pointer;
+}
+#lightbox.open { display: flex; }
+#lightbox img { max-width: 80vw; max-height: 80vh; border-radius: 8px; box-shadow: 0 0 40px rgba(0,0,0,0.5); }
+
+/* Empty states */
+.empty-state {
+  text-align: center;
+  padding: 32px 16px;
+  color: var(--muted);
+}
+.empty-state .es-icon { font-size: 48px; margin-bottom: 12px; opacity: 0.4; }
+.empty-state .es-text { font-size: 13px; font-weight: 700; }
+.empty-state .es-sub { font-size: 12px; margin-top: 4px; }
+
+/* Concept detail view */
+#detail-view { display: none; }
+#detail-view.visible { display: block; }
+#wizard-view.hidden { display: none; }
+
+.detail-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 2px solid var(--border);
+}
+.detail-icon { font-size: 48px; }
+.detail-title { font-family: 'Bangers', cursive; font-size: 32px; color: var(--accent); letter-spacing: 1px; }
+.detail-sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+.detail-trigger {
+  font-family: monospace;
+  font-size: 16px;
+  background: rgba(124,58,237,0.1);
+  color: var(--accent);
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(124,58,237,0.3);
+  cursor: pointer;
+  margin-top: 6px;
+  display: inline-block;
+  transition: all 0.15s;
+}
+.detail-trigger:hover { background: rgba(124,58,237,0.2); }
+.preview-gallery { display: flex; gap: 8px; flex-wrap: wrap; margin: 16px 0; }
+.preview-gallery img { width: 120px; height: 120px; object-fit: cover; border-radius: 8px; border: 2px solid var(--border); cursor: pointer; transition: border-color 0.15s; }
+.preview-gallery img:hover { border-color: var(--accent); }
+
+.info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+.info-item { background: var(--panel); border-radius: 8px; padding: 10px 12px; }
+.info-label { font-size: 10px; font-weight: 800; text-transform: uppercase; color: var(--muted); margin-bottom: 3px; letter-spacing: 0.5px; }
+.info-val { font-size: 13px; font-weight: 800; color: var(--text); }
+
+.detail-btns { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+.dbtn {
+  padding: 10px 20px;
+  border-radius: 8px;
+  border: 2px solid var(--ink);
+  font-family: 'Nunito', sans-serif;
+  font-weight: 800;
+  font-size: 13px;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+  transition: all 0.15s;
+}
+.dbtn:hover { transform: translate(-1px,-1px); box-shadow: 4px 4px 0 var(--ink); }
+.dbtn.primary { background: var(--accent); color: #fff; }
+.dbtn.danger { background: var(--danger); color: #fff; }
+.dbtn.secondary { background: var(--panel); color: var(--text); }
+
+.usage-box {
+  background: var(--ink);
+  border-radius: 10px;
+  padding: 16px;
+  margin-top: 16px;
+}
+.usage-box h4 { font-family: 'Bangers', cursive; font-size: 18px; color: var(--accent2); letter-spacing: 1px; margin-bottom: 10px; }
+.usage-prompt {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-family: monospace;
+  font-size: 12px;
+  color: rgba(255,255,255,0.85);
+  margin-bottom: 6px;
+  line-height: 1.6;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+.usage-prompt:hover { border-color: rgba(245,158,11,0.4); }
+.usage-label { font-size: 10px; font-weight: 800; text-transform: uppercase; color: rgba(255,255,255,0.4); margin-bottom: 4px; letter-spacing: 0.5px; }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<header id="header">
+  <a href="/" class="logo">⚡ WebtoonStudio</a>
+  <span style="color:rgba(255,255,255,0.2)">›</span>
+  <span class="page-title">Training Studio</span>
+  <div class="header-right">
+    <a href="/" class="header-link">← Back to Studio</a>
+    <div id="status-pill" class="pill-demo">Demo Mode</div>
+  </div>
+</header>
+
+<!-- Main Layout -->
+<div id="main">
+
+  <!-- Left: Concept Library -->
+  <div id="library">
+    <div class="lib-header">
+      <span class="lib-title">My Concepts</span>
+      <button class="lib-new-btn" onclick="newConcept()">+ New</button>
+    </div>
+    <div class="lib-filters" id="lib-filters">
+      <button class="filter-pill active" data-filter="all" onclick="filterConcepts('all',this)">All</button>
+      <button class="filter-pill" data-filter="character" onclick="filterConcepts('character',this)">👤 Char</button>
+      <button class="filter-pill" data-filter="action" onclick="filterConcepts('action',this)">⚡ Action</button>
+      <button class="filter-pill" data-filter="item" onclick="filterConcepts('item',this)">⚔️ Item</button>
+      <button class="filter-pill" data-filter="background" onclick="filterConcepts('background',this)">🏙️ BG</button>
+      <button class="filter-pill" data-filter="style" onclick="filterConcepts('style',this)">🎨 Style</button>
+    </div>
+    <div id="concept-list">
+      <div class="empty-state">
+        <div class="es-icon">✨</div>
+        <div class="es-text">No concepts yet</div>
+        <div class="es-sub">Click + New to train your<br>first concept</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Centre: Wizard / Detail -->
+  <div id="centre">
+    <div id="wizard-steps">
+      <div class="wstep active" id="step-tab-1" onclick="goToStep(1)"><span class="snum">1</span> Type & Method</div>
+      <div class="wstep" id="step-tab-2" onclick="goToStep(2)"><span class="snum">2</span> Upload Images</div>
+      <div class="wstep" id="step-tab-3" onclick="goToStep(3)"><span class="snum">3</span> Configure</div>
+      <div class="wstep" id="step-tab-4" onclick="goToStep(4)"><span class="snum">4</span> Review & Train</div>
+    </div>
+
+    <div id="wizard-body">
+
+      <!-- Welcome / empty state -->
+      <div id="wizard-empty" style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:16px;text-align:center">
+        <div style="font-size:72px;opacity:0.2">🧠</div>
+        <div style="font-family:'Bangers',cursive;font-size:36px;color:var(--accent);letter-spacing:2px;opacity:0.5">Train Your Concepts</div>
+        <div style="color:var(--muted);max-width:380px;font-size:14px;line-height:1.7">
+          Train custom characters, actions, items, backgrounds, and art styles into your webtoon model.
+          Each trained concept gets a trigger word you can use in any generation prompt.
+        </div>
+        <button class="wbtn wbtn-primary" onclick="newConcept()" style="margin-top:8px;font-size:15px;padding:12px 28px">✨ Create First Concept</button>
+      </div>
+
+      <!-- Wizard View -->
+      <div id="wizard-view" style="display:none">
+
+        <!-- Step 1: Type & Method -->
+        <div class="wizard-panel visible" id="wp-1">
+          <div class="section-title">What are you training?</div>
+          <div class="section-sub">Choose the concept type that best describes what you want the AI to learn. Each type has different training requirements and optimal settings.</div>
+
+          <div class="type-grid" id="type-grid"></div>
+
+          <!-- Local model picker -->
+          <div id="model-picker-section"></div>
+
+          <div class="section-title" style="font-size:20px;margin-top:20px">Training Method</div>
+          <div class="section-sub" style="margin-bottom:12px">Choose how the concept will be trained. LoRA is recommended for most use cases.</div>
+
+          <div class="method-grid">
+            <div class="method-card selected" onclick="selectMethod('lora',this)" id="mcard-lora">
+              <div class="m-name">LoRA</div>
+              <div><span class="m-badge badge-recommended">Recommended</span></div>
+              <div class="m-desc">Low-Rank Adaptation — trains a small adapter on top of the base model. Fast, lightweight, and composable.</div>
+              <div class="m-pros">
+                <div class="m-pro"><span>✓</span> Fast training (1–3 hrs GPU)</div>
+                <div class="m-pro"><span>✓</span> Small file (~50 MB)</div>
+                <div class="m-pro"><span>✓</span> Stack multiple LoRAs</div>
+                <div class="m-con"><span>–</span> Needs diffusers + torch</div>
+              </div>
+            </div>
+            <div class="method-card" onclick="selectMethod('ti',this)" id="mcard-ti">
+              <div class="m-name">Textual Inversion</div>
+              <div><span class="m-badge badge-balanced">Balanced</span></div>
+              <div class="m-desc">Learns a new token embedding. Very lightweight with fewer images needed.</div>
+              <div class="m-pros">
+                <div class="m-pro"><span>✓</span> Works with 3–5 images</div>
+                <div class="m-pro"><span>✓</span> Tiny file (few KB)</div>
+                <div class="m-pro"><span>✓</span> Low VRAM usage</div>
+                <div class="m-con"><span>–</span> Less expressive than LoRA</div>
+              </div>
+            </div>
+            <div class="method-card" onclick="selectMethod('dreambooth',this)" id="mcard-dreambooth">
+              <div class="m-name">DreamBooth</div>
+              <div><span class="m-badge badge-advanced">Advanced</span></div>
+              <div class="m-desc">Full fine-tuning of UNet + text encoder. Highest fidelity for complex styles and backgrounds.</div>
+              <div class="m-pros">
+                <div class="m-pro"><span>✓</span> Highest quality output</div>
+                <div class="m-pro"><span>✓</span> Best for styles/BGs</div>
+                <div class="m-con"><span>–</span> Slow (4–8 hrs GPU)</div>
+                <div class="m-con"><span>–</span> Large output (~2 GB)</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 2: Upload Images -->
+        <div class="wizard-panel" id="wp-2">
+          <div class="section-title">Upload Training Images</div>
+          <div class="section-sub" id="upload-subtitle">Upload reference images for your concept. More high-quality images = better results.</div>
+
+          <div class="img-count-bar err" id="img-count-bar">
+            <span id="img-count-icon">⚠</span>
+            <span id="img-count-text">0 images uploaded — need at least 5</span>
+          </div>
+
+          <div id="tips-box" class="tips-box" style="display:none">
+            <h4>💡 Tips for this concept type</h4>
+            <ul id="tips-list"></ul>
+          </div>
+
+          <div class="upload-grid" id="upload-grid">
+            <div class="upload-thumb" id="upload-add-btn"
+                 ondragover="event.preventDefault();this.classList.add('dragover')"
+                 ondragleave="this.classList.remove('dragover')"
+                 ondrop="handleImageDrop(event)"
+                 onclick="document.getElementById('img-file-input').click()">
+              <span style="font-size:28px">+</span>
+              <span>Add Images</span>
+              <span style="font-size:10px;color:var(--muted)">or drag & drop</span>
+            </div>
+          </div>
+          <input type="file" id="img-file-input" multiple accept="image/*" style="display:none" onchange="handleImageSelect(this)">
+
+          <div class="resize-legend">
+            <div class="legend-item"><div class="legend-dot" style="background:rgba(16,185,129,0.9)">✓</div> Correct size</div>
+            <div class="legend-item"><div class="legend-dot" style="background:rgba(59,130,246,0.9)">↔</div> Will be cropped</div>
+            <div class="legend-item"><div class="legend-dot" style="background:rgba(124,58,237,0.9)">☐</div> Will be padded</div>
+            <div class="legend-item"><div class="legend-dot" style="background:rgba(239,68,68,0.9)">⬆</div> Too small (upscale)</div>
+          </div>
+
+          <div style="font-size:12px;color:var(--muted);margin-top:4px">
+            Supported: JPG, PNG, WEBP, GIF · Images are automatically resized to the training resolution · Click any image to remove it
+          </div>
+        </div>
+
+        <!-- Step 3: Configure -->
+        <div class="wizard-panel" id="wp-3">
+          <div class="section-title">Configure Training</div>
+          <div class="section-sub">Set a name, trigger word, and advanced parameters for your concept.</div>
+
+          <div class="two-col">
+            <div class="field-group">
+              <label>Concept Name *</label>
+              <input type="text" id="cfg-name" placeholder="e.g. Hana Yuki, Fire Sword, Rainy School">
+              <div class="field-hint">A human-readable label for this concept.</div>
+            </div>
+            <div class="field-group">
+              <label>Trigger Word *</label>
+              <input type="text" id="cfg-trigger" placeholder="e.g. hana_yuki_char">
+              <div class="field-hint">The unique token injected into prompts. Use underscores, no spaces.</div>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label>Description (optional)</label>
+            <textarea id="cfg-desc" placeholder="Brief description of what this concept represents..."></textarea>
+          </div>
+
+          <div style="border-top:2px solid var(--border);margin:16px 0 14px;"></div>
+          <div style="font-size:13px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:14px">Hyperparameters</div>
+
+          <div class="two-col">
+            <div class="slider-field">
+              <div class="sf-label"><span>Training Steps</span><span class="sf-val" id="sv-steps">1000</span></div>
+              <input type="range" min="200" max="5000" step="100" value="1000" id="sl-steps" oninput="document.getElementById('sv-steps').textContent=this.value;estimateTime()">
+              <div class="field-hint">More steps = more learning. Start with defaults.</div>
+            </div>
+            <div class="slider-field">
+              <div class="sf-label"><span>LoRA Rank</span><span class="sf-val" id="sv-rank">16</span></div>
+              <input type="range" min="4" max="64" step="4" value="16" id="sl-rank" oninput="document.getElementById('sv-rank').textContent=this.value">
+              <div class="field-hint">Higher rank = more capacity, larger file. 16 is ideal for characters.</div>
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div class="field-group">
+              <label>Learning Rate</label>
+              <select id="cfg-lr">
+                <option value="0.0002">0.0002 — Fast (may overfit)</option>
+                <option value="0.0001" selected>0.0001 — Balanced (recommended)</option>
+                <option value="0.00005">0.00005 — Careful</option>
+                <option value="0.00001">0.00001 — Very slow/precise</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label>Resolution</label>
+              <select id="cfg-res" onchange="onResolutionChange()">
+                <option value="512" selected>512×512 (Standard)</option>
+                <option value="768">768×768 (High quality)</option>
+                <option value="256">256×256 (Fast/low VRAM)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="slider-field">
+            <div class="sf-label"><span>Save Checkpoint Every N Steps</span><span class="sf-val" id="sv-save">250</span></div>
+            <input type="range" min="0" max="1000" step="50" value="250" id="sl-save" oninput="document.getElementById('sv-save').textContent=this.value===0?'Off':this.value">
+          </div>
+
+          <div style="border-top:2px solid var(--border);margin:16px 0 14px;"></div>
+          <div style="font-size:13px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:14px">Data Augmentation</div>
+
+          <div>
+            <div class="toggle-row">
+              <div><div class="tr-label">Horizontal Flip</div><div class="tr-hint">Mirror images to double training data</div></div>
+              <label class="toggle"><input type="checkbox" id="aug-flip" checked><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
+            </div>
+            <div class="toggle-row">
+              <div><div class="tr-label">Random Crop</div><div class="tr-hint">Slight random crops for positional variety</div></div>
+              <label class="toggle"><input type="checkbox" id="aug-crop" checked><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
+            </div>
+            <div class="toggle-row">
+              <div><div class="tr-label">Color Jitter</div><div class="tr-hint">Vary brightness and saturation slightly</div></div>
+              <label class="toggle"><input type="checkbox" id="aug-color"><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
+            </div>
+            <div class="toggle-row" id="prior-toggle-row">
+              <div><div class="tr-label">Prior Preservation Loss</div><div class="tr-hint">Helps prevent catastrophic forgetting (DreamBooth)</div></div>
+              <label class="toggle"><input type="checkbox" id="aug-prior"><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 4: Review & Train -->
+        <div class="wizard-panel" id="wp-4">
+          <div class="section-title">Review & Start Training</div>
+          <div class="section-sub">Review your configuration before launching the training job. Training runs in the background — you can continue using the studio.</div>
+
+          <div class="review-grid" id="review-grid"></div>
+
+          <div class="est-card" id="est-card">
+            <div class="est-item"><div class="e-label">Est. GPU Time</div><div class="e-val" id="est-gpu">—</div></div>
+            <div class="est-item"><div class="e-label">Est. CPU Time</div><div class="e-val" id="est-cpu">—</div></div>
+            <div class="est-item"><div class="e-label">Output Size</div><div class="e-val" id="est-size">—</div></div>
+          </div>
+
+          <div id="review-images-preview" style="margin-bottom:16px">
+            <div style="font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;margin-bottom:8px;letter-spacing:0.5px">Training Images</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap" id="review-img-strip"></div>
+          </div>
+
+          <div style="background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.25);border-radius:10px;padding:14px 16px;margin-bottom:16px;font-size:12px;color:var(--text)">
+            <strong>✓ GPU detected — full training available.</strong>
+            If no GPU is present, training runs on CPU and will be significantly slower.
+            The engine will save a reference stub if required libraries are missing.
+          </div>
+        </div>
+
+      </div><!-- /wizard-view -->
+
+      <!-- Detail View (shown when clicking a trained concept) -->
+      <div id="detail-view">
+        <div class="detail-header">
+          <div class="detail-icon" id="dv-icon">👤</div>
+          <div>
+            <div class="detail-title" id="dv-name">Character</div>
+            <div class="detail-sub" id="dv-sub">Trained Character · LoRA · 1500 steps</div>
+            <div class="detail-trigger" id="dv-trigger" onclick="copyTrigger()" title="Click to copy">click to copy</div>
+          </div>
+        </div>
+
+        <div class="preview-gallery" id="dv-previews"></div>
+
+        <div class="info-grid" id="dv-info-grid"></div>
+
+        <div class="detail-btns">
+          <button class="dbtn primary" onclick="useInStudio()">🎨 Use in Studio</button>
+          <button class="dbtn secondary" onclick="retrainConcept()">↻ Retrain</button>
+          <button class="dbtn danger" onclick="deleteCurrentConcept()">🗑 Delete</button>
+          <button class="dbtn secondary" onclick="backToWizard()">← Back</button>
+        </div>
+
+        <div class="usage-box" id="dv-usage-box">
+          <h4>How to Use This Concept</h4>
+          <div id="dv-usage-prompts"></div>
+        </div>
+      </div>
+
+    </div><!-- /wizard-body -->
+
+    <!-- Wizard Nav -->
+    <div class="wizard-nav" id="wizard-nav">
+      <button class="wbtn wbtn-secondary" id="btn-prev" onclick="prevStep()" style="visibility:hidden">← Previous</button>
+      <div style="font-size:12px;color:var(--muted);font-weight:700" id="step-indicator">Step 1 of 4</div>
+      <button class="wbtn wbtn-primary" id="btn-next" onclick="nextStep()">Next →</button>
+    </div>
+  </div>
+
+  <!-- Right Panel -->
+  <div id="right-panel">
+    <div class="rp-tabs">
+      <button class="rp-tab active" onclick="switchRpTab('jobs',this)">⚡ Jobs</button>
+      <button class="rp-tab" onclick="switchRpTab('trained',this)">🏆 Trained</button>
+    </div>
+    <div id="rpt-jobs" class="rp-content">
+      <div class="empty-state" id="jobs-empty">
+        <div class="es-icon">⚡</div>
+        <div class="es-text">No training jobs yet</div>
+        <div class="es-sub">Start training a concept to see progress here</div>
+      </div>
+      <div id="jobs-list"></div>
+    </div>
+    <div id="rpt-trained" class="rp-content" style="display:none">
+      <div class="empty-state" id="trained-empty">
+        <div class="es-icon">🏆</div>
+        <div class="es-text">No trained concepts</div>
+        <div class="es-sub">Completed trainings appear here</div>
+      </div>
+      <div id="trained-list"></div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<!-- Lightbox -->
+<div id="lightbox" onclick="this.classList.remove('open')">
+  <img id="lightbox-img" src="" alt="">
+</div>
+
+<script>
+// ──────────────────────────────────────────────────────────────────────────────
+// STATE
+// ──────────────────────────────────────────────────────────────────────────────
+const S = {
+  step: 1,
+  conceptType: 'character',
+  method: 'lora',
+  images: [],
+  conceptId: null,
+  conceptName: '',
+  triggerWord: '',
+  typeConfigs: {},
+  concepts: [],
+  jobs: [],
+  filter: 'all',
+  selectedConceptId: null,
+  polling: null,
+  localModels: [],       // downloaded local models
+  selectedModelId: null, // model chosen for training
+};
+
+// ──────────────────────────────────────────────────────────────────────────────
+// INIT
+// ──────────────────────────────────────────────────────────────────────────────
+async function init() {
+  await checkStatus();
+  await loadTypeConfigs();
+  await loadLocalModels();
+  await loadConcepts();
+  await loadJobs();
+  startPolling();
+}
+
+async function loadLocalModels() {
+  try {
+    const r = await fetch('/api/training/local-models');
+    S.localModels = await r.json();
+    if (S.localModels.length > 0 && !S.selectedModelId) {
+      S.selectedModelId = S.localModels[0].id;
+    }
+    renderModelPicker();
+  } catch(e) {
+    S.localModels = [];
+    renderModelPicker();
+  }
+}
+
+function renderModelPicker() {
+  const el = document.getElementById('model-picker-section');
+  if (!el) return;
+
+  if (!S.localModels.length) {
+    el.innerHTML = `
+      <div style="background:rgba(239,68,68,0.1);border:1.5px solid rgba(239,68,68,0.4);border-radius:10px;padding:14px 16px;margin-bottom:16px">
+        <div style="font-weight:800;color:var(--danger);margin-bottom:6px">⚠ No local models downloaded</div>
+        <div style="font-size:12px;color:var(--text);line-height:1.6">
+          Training requires a locally downloaded model.
+          <a href="/" style="color:var(--accent);font-weight:800">Go to the Studio</a> → click 🗂 Models → download a model first.
+        </div>
+      </div>`;
+    return;
+  }
+
+  el.innerHTML = `
+    <div style="margin-bottom:16px">
+      <label style="display:block;font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px">
+        Base Model for Training
+      </label>
+      <div style="display:grid;gap:8px" id="model-radio-list">
+        ${S.localModels.map(m => `
+          <label style="display:flex;align-items:center;gap:10px;padding:10px 14px;border:1.5px solid ${m.id === S.selectedModelId ? 'var(--accent)' : 'var(--border)'};border-radius:10px;cursor:pointer;background:${m.id === S.selectedModelId ? 'rgba(124,58,237,0.06)' : '#fff'};transition:all 0.15s" onclick="selectTrainModel('${m.id}')">
+            <input type="radio" name="train-model" value="${m.id}" ${m.id === S.selectedModelId ? 'checked' : ''} style="accent-color:var(--accent)">
+            <div style="flex:1;min-width:0">
+              <div style="font-weight:800;font-size:13px;color:var(--text)">${m.name}</div>
+              <div style="font-size:11px;color:var(--muted)">${m.format} · ${m.size_mb ? (m.size_mb/1024).toFixed(1)+' GB' : '?'}</div>
+            </div>
+            <span style="font-size:10px;font-weight:800;background:rgba(16,185,129,0.15);color:var(--success);padding:2px 8px;border-radius:4px">LOCAL</span>
+          </label>`).join('')}
+      </div>
+      <div style="font-size:11px;color:var(--muted);margin-top:6px">Only downloaded models can be used for training. <a href="/" style="color:var(--accent);font-weight:700">Download more →</a></div>
+    </div>`;
+}
+
+function selectTrainModel(modelId) {
+  S.selectedModelId = modelId;
+  renderModelPicker();
+}
+
+async function checkStatus() {
+  try {
+    const r = await fetch('/api/status');
+    const d = await r.json();
+    const pill = document.getElementById('status-pill');
+    if (d.sd_available) {
+      pill.textContent = d.gpu ? '🚀 GPU Ready' : '⚙️ CPU Mode';
+      pill.className = 'pill-full';
+    }
+  } catch(e) {}
+}
+
+async function loadTypeConfigs() {
+  try {
+    const r = await fetch('/api/training/concept-types');
+    S.typeConfigs = await r.json();
+    renderTypeGrid();
+  } catch(e) {
+    // Fallback inline configs
+    S.typeConfigs = {
+      character: { label:'Character', icon:'👤', description:'Consistent character appearance', min_images:5, recommended_images:15, lora_steps:1500, ti_steps:3000, dreambooth_steps:800, tips:['Use clear reference images','Include varied expressions','Consistent art style works best'] },
+      action: { label:'Action / Pose', icon:'⚡', description:'Specific pose or motion', min_images:5, recommended_images:12, lora_steps:1000, ti_steps:2000, dreambooth_steps:600, tips:['Show action from multiple angles','Different characters help generalise'] },
+      item: { label:'Item / Prop', icon:'⚔️', description:'Specific object or prop', min_images:4, recommended_images:10, lora_steps:1000, ti_steps:2000, dreambooth_steps:600, tips:['Multiple angles and lighting','Plain backgrounds isolate the item'] },
+      background: { label:'Background / Scene', icon:'🏙️', description:'Location or environment', min_images:6, recommended_images:20, lora_steps:2000, ti_steps:3000, dreambooth_steps:1000, tips:['Vary times of day','Include wide and close shots'] },
+      style: { label:'Art Style', icon:'🎨', description:'Visual style or palette', min_images:10, recommended_images:25, lora_steps:3000, ti_steps:5000, dreambooth_steps:1500, tips:['20-30 diverse images for style','All images must share the target style'] },
+    };
+    renderTypeGrid();
+  }
+}
+
+async function loadConcepts() {
+  try {
+    const r = await fetch('/api/training/concepts');
+    S.concepts = await r.json();
+    renderConceptList();
+    renderTrainedPanel();
+  } catch(e) {}
+}
+
+async function loadJobs() {
+  try {
+    const r = await fetch('/api/training/jobs');
+    S.jobs = await r.json();
+    renderJobsPanel();
+  } catch(e) {}
+}
+
+function startPolling() {
+  if (S.polling) clearInterval(S.polling);
+  S.polling = setInterval(async () => {
+    const anyRunning = S.jobs.some(j => j.status === 'running' || j.status === 'queued');
+    await loadJobs();
+    if (anyRunning) {
+      await loadConcepts();
+      renderConceptList();
+    }
+  }, 3000);
+}
+
+// ──────────────────────────────────────────────────────────────────────────────
+// CONCEPT LIST (left panel)
+// ──────────────────────────────────────────────────────────────────────────────
+function renderConceptList() {
+  const el = document.getElementById('concept-list');
+  let items = [...S.concepts, ...S.jobs.filter(j => j.status !== 'completed')];
+  // Dedup by concept_id
+  const seen = new Set();
+  items = items.filter(i => {
+    const k = i.concept_id || i.job_id;
+    if (seen.has(k)) return false;
+    seen.add(k); return true;
+  });
+
+  if (S.filter !== 'all') {
+    items = items.filter(i => i.concept_type === S.filter);
+  }
+
+  if (!items.length) {
+    el.innerHTML = `<div class="empty-state"><div class="es-icon">${S.filter === 'all' ? '✨' : S.typeConfigs[S.filter]?.icon || '✨'}</div><div class="es-text">No ${S.filter === 'all' ? '' : S.filter} concepts yet</div><div class="es-sub">Click + New to train one</div></div>`;
+    return;
+  }
+
+  el.innerHTML = items.map(item => {
+    const typeCfg = S.typeConfigs[item.concept_type] || {};
+    const icon = typeCfg.icon || '🔮';
+    const isJob = !!item.job_id && !item.path;
+    const status = isJob ? item.status : 'completed';
+    const active = (item.concept_id || item.job_id) === S.selectedConceptId;
+    const name = item.concept_name || item.name || item.job_id?.slice(0,12);
+    const trigger = item.trigger_word || '';
+    const progress = item.progress || 0;
+
+    return `<div class="concept-card ${active ? 'active' : ''}" onclick="selectConcept(${JSON.stringify(item).replace(/"/g,"&quot;")})">
+      <div class="cc-row">
+        <div class="cc-icon">${icon}</div>
+        <div class="cc-info">
+          <div class="cc-name">${name}</div>
+          <div class="cc-meta">${typeCfg.label || item.concept_type} · ${item.method || '—'}</div>
+        </div>
+        <span class="cc-status st-${status}">${status}</span>
+      </div>
+      ${trigger ? `<div class="cc-trigger">${trigger}</div>` : ''}
+      ${(status === 'running' || status === 'queued') ? `<div class="cc-mini-prog"><div class="cc-mini-prog-fill" style="width:${progress}%"></div></div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+function filterConcepts(f, btn) {
+  S.filter = f;
+  document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  renderConceptList();
+}
+
+function selectConcept(item) {
+  if (item.status && item.status !== 'completed') {
+    // It's a job — switch to jobs tab
+    switchRpTab('jobs', document.querySelector('.rp-tab'));
+    return;
+  }
+  S.selectedConceptId = item.concept_id || item.job_id;
+  document.querySelectorAll('.concept-card').forEach(c => c.classList.remove('active'));
+  showDetailView(item);
+  renderConceptList();
+}
+
+// ──────────────────────────────────────────────────────────────────────────────
+// DETAIL VIEW
+// ──────────────────────────────────────────────────────────────────────────────
+function showDetailView(item) {
+  document.getElementById('wizard-empty').style.display = 'none';
+  document.getElementById('wizard-view').style.display = 'none';
+  document.getElementById('detail-view').classList.add('visible');
+  document.getElementById('wizard-nav').style.display = 'none';
+
+  const typeCfg = S.typeConfigs[item.concept_type] || {};
+  document.getElementById('dv-icon').textContent = typeCfg.icon || '🔮';
+  document.getElementById('dv-name').textContent = item.concept_name || item.name || 'Concept';
+  document.getElementById('dv-sub').textContent = `${typeCfg.label || item.concept_type} · ${item.method || '—'} · ${item.steps || '—'} steps`;
+
+  const trigger = item.trigger_word || '';
+  document.getElementById('dv-trigger').textContent = trigger || '(no trigger word)';
+  document.getElementById('dv-trigger').dataset.trigger = trigger;
+
+  // Info grid
+  const infos = [
+    { label: 'Type', val: typeCfg.label || item.concept_type },
+    { label: 'Method', val: (item.method || '—').toUpperCase() },
+    { label: 'Steps', val: item.steps || item.lora_steps || '—' },
+    { label: 'LoRA Rank', val: item.lora_rank || '—' },
+    { label: 'Base Model', val: (item.base_model || item.base_model_id || '—').split('/').pop() },
+    { label: 'File Size', val: item.size_mb ? item.size_mb + ' MB' : '—' },
+    { label: 'Created', val: item.created_at ? new Date(item.created_at).toLocaleDateString() : '—' },
+    { label: 'Images Used', val: item.image_count || '—' },
+  ];
+  document.getElementById('dv-info-grid').innerHTML = infos.map(i => `<div class="info-item"><div class="info-label">${i.label}</div><div class="info-val">${i.val}</div></div>`).join('');
+
+  // Previews
+  const previewsEl = document.getElementById('dv-previews');
+  const cid = item.concept_id;
+  if (cid && (item.preview_images?.length || item.previews?.length)) {
+    const previews = item.preview_images || item.previews || [];
+    previewsEl.innerHTML = previews.slice(0,4).map((_, i) =>
+      `<img src="/api/training/concepts/${cid}/previews/${i}" onerror="this.style.display='none'" onclick="openLightbox(this.src)" alt="preview">`
+    ).join('');
+  } else {
+    previewsEl.innerHTML = '<div style="font-size:12px;color:var(--muted)">No preview images generated (requires torch + diffusers)</div>';
+  }
+
+  // Usage prompts
+  const usagePrompts = buildUsagePrompts(item);
+  document.getElementById('dv-usage-prompts').innerHTML = usagePrompts.map(p => `
+    <div class="usage-label">${p.label}</div>
+    <div class="usage-prompt" onclick="copyText('${p.prompt.replace(/'/g,"\\'")}',this)" title="Click to copy">${p.prompt}</div>
+  `).join('');
+}
+
+function buildUsagePrompts(item) {
+  const t = item.trigger_word || 'YOUR_TRIGGER';
+  const type = item.concept_type;
+  const prompts = {
+    character: [
+      { label: 'Standing portrait', prompt: `${t}, standing portrait, webtoon style, school uniform, clean lines` },
+      { label: 'Action scene', prompt: `${t} running down a school hallway, dynamic pose, manhwa, vibrant colors` },
+      { label: 'Emotional closeup', prompt: `close-up of ${t}, expressive eyes, surprised expression, webtoon art` },
+    ],
+    action: [
+      { label: 'Character performing action', prompt: `a girl performing ${t}, webtoon style, dynamic lighting` },
+      { label: 'Action with background', prompt: `${t} against a dramatic sky, manga panel, speed lines` },
+    ],
+    item: [
+      { label: 'Item showcase', prompt: `${t}, isolated on white background, detailed, webtoon illustration` },
+      { label: 'Character holding item', prompt: `a webtoon character holding ${t}, dramatic lighting, manhwa style` },
+    ],
+    background: [
+      { label: 'Establishing shot', prompt: `${t}, wide establishing shot, golden hour, webtoon background art` },
+      { label: 'Character in scene', prompt: `two students walking through ${t}, webtoon style, autumn atmosphere` },
+    ],
+    style: [
+      { label: 'Character portrait in style', prompt: `a teenage girl portrait, ${t}, clean lines, vibrant` },
+      { label: 'Scene in style', prompt: `a fantasy forest scene, ${t}, detailed background, epic lighting` },
+    ],
+  };
+  return prompts[type] || [{ label: 'Basic usage', prompt: `${t}, webtoon style, high quality` }];
+}
+
+function copyTrigger() {
+  const tw = document.getElementById('dv-trigger').dataset.trigger;
+  copyText(tw, document.getElementById('dv-trigger'));
+}
+
+function copyText(text, el) {
+  navigator.clipboard?.writeText(text).then(() => {
+    const orig = el ? el.textContent : '';
+    if (el) { el.textContent = '✓ Copied!'; setTimeout(() => el.textContent = orig, 1500); }
+    toast('Copied to clipboard!', 'success');
+  }).catch(() => toast('Could not copy', 'error'));
+}
+
+function backToWizard() {
+  S.selectedConceptId = null;
+  document.getElementById('detail-view').classList.remove('visible');
+  document.getElementById('wizard-empty').style.display = '';
+  document.getElementById('wizard-view').style.display = 'none';
+  document.getElementById('wizard-nav').style.display = '';
+  renderConceptList();
+}
+
+async function deleteCurrentConcept() {
+  if (!S.selectedConceptId) return;
+  if (!confirm('Delete this concept and all its files?')) return;
+  await fetch(`/api/training/concepts/${S.selectedConceptId}`, { method: 'DELETE' });
+  toast('Concept deleted', 'success');
+  backToWizard();
+  await loadConcepts();
+}
+
+function retrainConcept() {
+  const item = S.concepts.find(c => c.concept_id === S.selectedConceptId);
+  if (item) {
+    backToWizard();
+    newConcept();
+    // Pre-fill name and trigger
+    setTimeout(() => {
+      document.getElementById('cfg-name').value = item.concept_name || '';
+      document.getElementById('cfg-trigger').value = item.trigger_word || '';
+      const typeIdx = Object.keys(S.typeConfigs).indexOf(item.concept_type);
+      if (typeIdx >= 0) {
+        S.conceptType = item.concept_type;
+        document.querySelectorAll('.type-card').forEach(c => c.classList.remove('selected'));
+        document.querySelectorAll('.type-card')[typeIdx]?.classList.add('selected');
+      }
+    }, 100);
+  }
+}
+
+function useInStudio() {
+  const item = S.concepts.find(c => c.concept_id === S.selectedConceptId);
+  if (!item) return;
+  const trigger = item.trigger_word || '';
+  window.location.href = `/?trigger=${encodeURIComponent(trigger)}`;
+}
+
+// ──────────────────────────────────────────────────────────────────────────────
+// WIZARD
+// ──────────────────────────────────────────────────────────────────────────────
+function newConcept() {
+  S.conceptId = null;
+  S.images = [];
+  S.step = 1;
+
+  document.getElementById('wizard-empty').style.display = 'none';
+  document.getElementById('wizard-view').style.display = 'block';
+  document.getElementById('detail-view').classList.remove('visible');
+  document.getElementById('wizard-nav').style.display = '';
+
+  goToStep(1);
+  updateUploadGrid();
+}
+
+function renderTypeGrid() {
+  const grid = document.getElementById('type-grid');
+  grid.innerHTML = Object.entries(S.typeConfigs).map(([key, cfg]) => `
+    <div class="type-card ${key === S.conceptType ? 'selected' : ''}" onclick="selectType('${key}',this)">
+      <div class="t-icon">${cfg.icon}</div>
+      <div class="t-label">${cfg.label}</div>
+      <div class="t-desc">${cfg.description}</div>
+      <div class="t-min">Min ${cfg.min_images} · Rec. ${cfg.recommended_images} images</div>
+    </div>
+  `).join('');
+}
+
+function selectType(type, el) {
+  S.conceptType = type;
+  document.querySelectorAll('.type-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  updateStepDefaults();
+}
+
+function selectMethod(method, el) {
+  S.method = method;
+  document.querySelectorAll('.method-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  // Show prior preservation only for DreamBooth
+  document.getElementById('prior-toggle-row').style.display = method === 'dreambooth' ? '' : 'none';
+  updateStepDefaults();
+  estimateTime();
+}
+
+function updateStepDefaults() {
+  const cfg = S.typeConfigs[S.conceptType];
+  if (!cfg) return;
+  const stepKey = `${S.method}_steps`;
+  const steps = cfg[stepKey] || 1000;
+  document.getElementById('sl-steps').value = steps;
+  document.getElementById('sv-steps').textContent = steps;
+
+  const rank = cfg.lora_rank || 16;
+  document.getElementById('sl-rank').value = rank;
+  document.getElementById('sv-rank').textContent = rank;
+
+  // Update upload subtitle
+  const cfg2 = S.typeConfigs[S.conceptType];
+  if (cfg2) {
+    document.getElementById('upload-subtitle').textContent =
+      `Upload ${cfg2.recommended_images}+ images of your ${cfg2.label.toLowerCase()} for best results. Minimum ${cfg2.min_images} required.`;
+  }
+  updateImageCountBar();
+  updateTips();
+  estimateTime();
+}
+
+function onResolutionChange() {
+  estimateTime();
+  const resolution = parseInt(document.getElementById('cfg-res').value);
+  for (const img of S.images) {
+    if (img.path && !img.path.startsWith('blob:')) {
+      fetchResizePreview(img, resolution);
+    } else if (img.origSize) {
+      const [w, h] = img.origSize;
+      let action, label;
+      if (w === resolution && h === resolution) { action='ok'; label='✓ Already correct size'; }
+      else if (w >= resolution && h >= resolution) { action='resized'; label='↔ Will be cropped & resized'; }
+      else if (Math.max(w,h) < resolution/2) { action='upscaled'; label='⬆ Very small — will upscale'; }
+      else { action='padded'; label='☐ Will be letterboxed'; }
+      const idx = S.images.findIndex(i => i.id === img.id);
+      if (idx >= 0) { S.images[idx].resizeAction = action; S.images[idx].resizeLabel = label; }
+    }
+  }
+  updateUploadGrid();
+}
+
+function estimateTime() {  const steps = parseInt(document.getElementById('sl-steps').value) || 1000;
+  const method = S.method;
+  // Rough estimates
+  const gpuSecsPerStep = method === 'dreambooth' ? 0.8 : method === 'lora' ? 0.4 : 0.15;
+  const cpuSecsPerStep = gpuSecsPerStep * 15;
+  const gpuSecs = steps * gpuSecsPerStep;
+  const cpuSecs = steps * cpuSecsPerStep;
+
+  document.getElementById('est-gpu').textContent = formatDuration(gpuSecs);
+  document.getElementById('est-cpu').textContent = formatDuration(cpuSecs);
+
+  const sizeMap = { lora: '~50 MB', ti: '~5 KB', dreambooth: '~2 GB' };
+  document.getElementById('est-size').textContent = sizeMap[method] || '—';
+}
+
+function formatDuration(secs) {
+  if (secs < 60) return Math.round(secs) + 's';
+  if (secs < 3600) return Math.round(secs/60) + ' min';
+  return (secs/3600).toFixed(1) + ' hrs';
+}
+
+function updateTips() {
+  const cfg = S.typeConfigs[S.conceptType];
+  const box = document.getElementById('tips-box');
+  const list = document.getElementById('tips-list');
+  if (!cfg || !cfg.tips?.length) { box.style.display = 'none'; return; }
+  box.style.display = '';
+  list.innerHTML = cfg.tips.map(t => `<li>${t}</li>`).join('');
+}
+
+// ── Navigation ────────────────────────────────────────────────────────────────
+function goToStep(n) {
+  if (n < 1 || n > 4) return;
+  S.step = n;
+
+  // Update step tabs
+  for (let i = 1; i <= 4; i++) {
+    const tab = document.getElementById(`step-tab-${i}`);
+    tab.classList.toggle('active', i === n);
+    tab.classList.toggle('done', i < n);
+  }
+
+  // Show panel
+  document.querySelectorAll('.wizard-panel').forEach(p => p.classList.remove('visible'));
+  document.getElementById(`wp-${n}`)?.classList.add('visible');
+
+  // Update nav buttons
+  const prev = document.getElementById('btn-prev');
+  const next = document.getElementById('btn-next');
+  prev.style.visibility = n > 1 ? 'visible' : 'hidden';
+
+  if (n === 4) {
+    next.textContent = '⚡ Start Training';
+    next.className = 'wbtn wbtn-train';
+    updateReviewPanel();
+    estimateTime();
+  } else {
+    next.textContent = 'Next →';
+    next.className = 'wbtn wbtn-primary';
+  }
+
+  document.getElementById('step-indicator').textContent = `Step ${n} of 4`;
+
+  if (n === 2) {
+    updateUploadGrid();
+    updateTips();
+    updateImageCountBar();
+  }
+}
+
+function nextStep() {
+  if (S.step === 4) {
+    startTraining();
+    return;
+  }
+  if (S.step === 1 && !S.selectedModelId) {
+    toast('Please download and select a local model first', 'error');
+    return;
+  }
+  if (S.step === 1 && S.localModels.length === 0) {
+    toast('No local models available — download one via Models first', 'error');
+    return;
+  }
+  // Validate current step
+  if (S.step === 2 && S.images.length < (S.typeConfigs[S.conceptType]?.min_images || 3)) {
+    toast(`Need at least ${S.typeConfigs[S.conceptType]?.min_images || 3} images`, 'error');
+    return;
+  }
+  if (S.step === 3) {
+    if (!document.getElementById('cfg-name').value.trim()) {
+      toast('Please enter a concept name', 'error'); return;
+    }
+    if (!document.getElementById('cfg-trigger').value.trim()) {
+      // Auto-generate trigger
+      const name = document.getElementById('cfg-name').value.trim().toLowerCase().replace(/\s+/g,'_');
+      const template = S.typeConfigs[S.conceptType]?.default_trigger_template || '{name}';
+      document.getElementById('cfg-trigger').value = template.replace('{name}', name);
+    }
+  }
+  goToStep(S.step + 1);
+}
+
+function prevStep() {
+  goToStep(S.step - 1);
+}
+
+// ── Image upload ──────────────────────────────────────────────────────────────
+function handleImageSelect(input) {
+  uploadImages(Array.from(input.files));
+  input.value = '';
+}
+
+function handleImageDrop(e) {
+  e.preventDefault();
+  document.getElementById('upload-add-btn').classList.remove('dragover');
+  uploadImages(Array.from(e.dataTransfer.files).filter(f => f.type.startsWith('image/')));
+}
+
+async function uploadImages(files) {
+  if (!files.length) return;
+
+  if (!S.conceptId) {
+    S.conceptId = Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+  }
+
+  const formData = new FormData();
+  formData.append('concept_id', S.conceptId);
+  formData.append('concept_type', S.conceptType);
+  files.forEach(f => formData.append('images', f));
+
+  try {
+    const r = await fetch('/api/training/upload-images', { method: 'POST', body: formData });
+    const data = await r.json();
+
+    // Fetch resize preview for each uploaded image
+    const resolution = parseInt(document.getElementById('cfg-res')?.value || 512);
+    for (const img of data.images) {
+      S.images.push({ ...img, resizeAction: null, resizeLabel: null });
+      fetchResizePreview(img, resolution);
+    }
+    updateUploadGrid();
+    updateImageCountBar();
+    toast(`${data.images.length} image${data.images.length !== 1 ? 's' : ''} uploaded`, 'success');
+  } catch(e) {
+    // Fallback: local preview only (no server resize info)
+    for (const f of files) {
+      const url = URL.createObjectURL(f);
+      const img = { id: Math.random().toString(36).slice(2), path: url, thumb_url: url, filename: f.name, resizeAction: null };
+      S.images.push(img);
+      checkLocalImageSize(img, f);
+    }
+    updateUploadGrid();
+    updateImageCountBar();
+    toast(`${files.length} image${files.length !== 1 ? 's' : ''} added (local preview)`, 'info');
+  }
+}
+
+async function fetchResizePreview(imgEntry, resolution) {
+  try {
+    const r = await fetch('/api/training/resize-preview', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ path: imgEntry.path, resolution })
+    });
+    const d = await r.json();
+    if (d.error) return;
+    const idx = S.images.findIndex(i => i.id === imgEntry.id);
+    if (idx < 0) return;
+    S.images[idx].resizeAction = d.action;
+    S.images[idx].resizeLabel = d.action_label;
+    S.images[idx].origSize = d.original_size;
+    updateUploadGrid();
+  } catch(e) {}
+}
+
+function checkLocalImageSize(imgEntry, file) {
+  // Determine resize action purely from file dimensions (client-side)
+  const url = URL.createObjectURL(file);
+  const im = new window.Image();
+  im.onload = () => {
+    const resolution = parseInt(document.getElementById('cfg-res')?.value || 512);
+    const w = im.naturalWidth, h = im.naturalHeight;
+    let action, label;
+    if (w === resolution && h === resolution) {
+      action = 'ok'; label = '✓ Already correct size';
+    } else if (w >= resolution && h >= resolution) {
+      action = 'resized'; label = '↔ Will be cropped & resized';
+    } else if (Math.max(w,h) < resolution / 2) {
+      action = 'upscaled'; label = '⬆ Very small — will upscale';
+    } else {
+      action = 'padded'; label = '☐ Will be letterboxed';
+    }
+    const idx = S.images.findIndex(i => i.id === imgEntry.id);
+    if (idx >= 0) {
+      S.images[idx].resizeAction = action;
+      S.images[idx].resizeLabel = label;
+      S.images[idx].origSize = [w, h];
+      updateUploadGrid();
+    }
+    URL.revokeObjectURL(url);
+  };
+  im.src = url;
+}
+
+function removeImage(idx) {
+  S.images.splice(idx, 1);
+  updateUploadGrid();
+  updateImageCountBar();
+}
+
+function updateUploadGrid() {
+  const grid = document.getElementById('upload-grid');
+  const resolution = parseInt(document.getElementById('cfg-res')?.value || 512);
+
+  const actionColors = {
+    ok:       { bg: 'rgba(16,185,129,0.85)',  icon: '✓' },
+    resized:  { bg: 'rgba(59,130,246,0.85)',  icon: '↔' },
+    padded:   { bg: 'rgba(124,58,237,0.85)',  icon: '☐' },
+    upscaled: { bg: 'rgba(239,68,68,0.85)',   icon: '⬆' },
+    null:     { bg: 'rgba(0,0,0,0.4)',         icon: '…' },
+  };
+
+  const imgHtml = S.images.map((img, i) => {
+    const ac = actionColors[img.resizeAction] || actionColors[null];
+    const sizeLabel = img.origSize ? `${img.origSize[0]}×${img.origSize[1]}` : '';
+    const tooltip = img.resizeLabel
+      ? `${img.resizeLabel}${sizeLabel ? ' · ' + sizeLabel + ' → ' + resolution + '×' + resolution : ''}`
+      : (sizeLabel || 'Checking...');
+    const isServerSide = img.path && !img.path.startsWith('blob:');
+    const pendingBadge = isServerSide ? '' : `<div class="server-pending-badge" title="Not yet uploaded to server">⏳</div>`;
+    return `
+    <div class="upload-img-wrap" title="${tooltip}" onclick="removeImage(${i})">
+      <img src="${img.thumb_url || img.path}" alt="${img.filename}" onerror="this.src='${img.path}'">
+      <div class="del-overlay">✕</div>
+      <div class="resize-badge" style="background:${ac.bg}">${ac.icon}</div>
+      ${pendingBadge}
+      ${sizeLabel ? `<div class="size-label">${sizeLabel}</div>` : ''}
+    </div>`;
+  }).join('');
+
+  const addBtn = `<div class="upload-thumb" id="upload-add-btn"
+    ondragover="event.preventDefault();this.classList.add('dragover')"
+    ondragleave="this.classList.remove('dragover')"
+    ondrop="handleImageDrop(event)"
+    onclick="document.getElementById('img-file-input').click()">
+    <span style="font-size:28px">+</span>
+    <span>Add Images</span>
+    <span style="font-size:10px;color:var(--muted)">or drag & drop</span>
+  </div>`;
+
+  grid.innerHTML = imgHtml + addBtn;
+}
+
+function updateImageCountBar() {
+  const bar = document.getElementById('img-count-bar');
+  const text = document.getElementById('img-count-text');
+  const icon = document.getElementById('img-count-icon');
+  const cfg = S.typeConfigs[S.conceptType] || {};
+  const min = cfg.min_images || 3;
+  const rec = cfg.recommended_images || 15;
+  const n = S.images.length;
+
+  if (n === 0) {
+    bar.className = 'img-count-bar err';
+    icon.textContent = '✗';
+    text.textContent = `0 images — need at least ${min}`;
+  } else if (n < min) {
+    bar.className = 'img-count-bar err';
+    icon.textContent = '⚠';
+    text.textContent = `${n} images — need ${min - n} more to start`;
+  } else if (n < rec) {
+    bar.className = 'img-count-bar warn';
+    icon.textContent = '◉';
+    text.textContent = `${n} images — ${rec - n} more recommended for better results`;
+  } else {
+    bar.className = 'img-count-bar ok';
+    icon.textContent = '✓';
+    text.textContent = `${n} images — great dataset size!`;
+  }
+}
+
+// ── Review panel ──────────────────────────────────────────────────────────────
+function updateReviewPanel() {
+  const name = document.getElementById('cfg-name').value.trim();
+  const trigger = document.getElementById('cfg-trigger').value.trim();
+  const steps = document.getElementById('sl-steps').value;
+  const rank = document.getElementById('sl-rank').value;
+  const lr = document.getElementById('cfg-lr').value;
+  const res = document.getElementById('cfg-res').value;
+  const cfg = S.typeConfigs[S.conceptType] || {};
+
+  document.getElementById('review-grid').innerHTML = [
+    { label: 'Concept Name', val: name || '(not set)' },
+    { label: 'Trigger Word', val: trigger || '(auto)' },
+    { label: 'Type', val: cfg.label || S.conceptType },
+    { label: 'Method', val: S.method.toUpperCase() },
+    { label: 'Training Steps', val: steps },
+    { label: 'LoRA Rank', val: rank },
+    { label: 'Learning Rate', val: lr },
+    { label: 'Resolution', val: res + '×' + res },
+    { label: 'Image Count', val: S.images.length + ' images' },
+    { label: 'Augmentation', val: [document.getElementById('aug-flip').checked?'Flip':'',document.getElementById('aug-crop').checked?'Crop':'',document.getElementById('aug-color').checked?'Color':''].filter(Boolean).join(', ') || 'None' },
+  ].map(i => `<div class="review-item"><div class="ri-label">${i.label}</div><div class="ri-val">${i.val}</div></div>`).join('');
+
+  // Image strip
+  document.getElementById('review-img-strip').innerHTML = S.images.slice(0,8).map(img =>
+    `<img src="${img.thumb_url || img.path}" style="width:52px;height:52px;object-fit:cover;border-radius:6px;border:1.5px solid var(--border)" onerror="this.src='${img.path}'">`
+  ).join('') + (S.images.length > 8 ? `<div style="width:52px;height:52px;background:var(--panel2);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:var(--muted)">+${S.images.length - 8}</div>` : '');
+}
+
+// ── Launch training ────────────────────────────────────────────────────────────
+async function startTraining() {
+  const name = document.getElementById('cfg-name').value.trim();
+  if (!name) { toast('Enter a concept name', 'error'); goToStep(3); return; }
+
+  const minImages = S.typeConfigs[S.conceptType]?.min_images || 3;
+  if (S.images.length < minImages) {
+    toast(`Need at least ${minImages} images`, 'error'); goToStep(2); return;
+  }
+
+  // Only send paths that actually exist on the server (not blob: local-only URLs)
+  const serverPaths = S.images.map(i => i.path).filter(p => p && !p.startsWith('blob:'));
+  if (serverPaths.length < minImages) {
+    toast(
+      `Only ${serverPaths.length} of ${S.images.length} images uploaded to server. ` +
+      `Wait for uploads to finish, or re-add images.`,
+      'error'
+    );
+    goToStep(2);
+    return;
+  }
+
+  let trigger = document.getElementById('cfg-trigger').value.trim();
+  if (!trigger) {
+    const tpl = S.typeConfigs[S.conceptType]?.default_trigger_template || '{name}';
+    trigger = tpl.replace('{name}', name.toLowerCase().replace(/\s+/g,'_'));
+    document.getElementById('cfg-trigger').value = trigger;
+  }
+
+  const payload = {
+    concept_id: S.conceptId || (name.toLowerCase().replace(/\s+/g,'_') + '_' + Date.now().toString(36)),
+    concept_name: name,
+    concept_type: S.conceptType,
+    trigger_word: trigger,
+    method: S.method,
+    image_paths: serverPaths,
+    steps: parseInt(document.getElementById('sl-steps').value),
+    lora_rank: parseInt(document.getElementById('sl-rank').value),
+    lora_alpha: parseInt(document.getElementById('sl-rank').value),
+    learning_rate: parseFloat(document.getElementById('cfg-lr').value),
+    resolution: parseInt(document.getElementById('cfg-res').value),
+    save_every_n_steps: parseInt(document.getElementById('sl-save').value) || 0,
+    augment_flip: document.getElementById('aug-flip').checked,
+    augment_crop: document.getElementById('aug-crop').checked,
+    augment_color: document.getElementById('aug-color').checked,
+    prior_preservation: document.getElementById('aug-prior').checked,
+    description: document.getElementById('cfg-desc').value.trim(),
+  };
+
+  try {
+    const r = await fetch('/api/training/start', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const data = await r.json();
+
+    if (!r.ok || data.error) {
+      toast('Error: ' + (data.error || `HTTP ${r.status}`), 'error');
+      return;
+    }
+
+    toast(`⚡ Training started! Trigger: ${data.trigger_word}`, 'success');
+
+    // Reset wizard state
+    S.images = [];
+    S.conceptId = null;
+    document.getElementById('wizard-empty').style.display = '';
+    document.getElementById('wizard-view').style.display = 'none';
+    document.getElementById('cfg-name').value = '';
+    document.getElementById('cfg-trigger').value = '';
+    document.getElementById('cfg-desc').value = '';
+    goToStep(1);
+
+    await loadJobs();
+    await loadConcepts();
+    switchRpTab('jobs', document.querySelectorAll('.rp-tab')[0]);
+
+  } catch(e) {
+    toast('Failed to start: ' + e.message, 'error');
+  }
+}
+
+// ──────────────────────────────────────────────────────────────────────────────
+// RIGHT PANEL — Jobs
+// ──────────────────────────────────────────────────────────────────────────────
+function renderJobsPanel() {
+  const el = document.getElementById('jobs-list');
+  const empty = document.getElementById('jobs-empty');
+  if (!S.jobs.length) { empty.style.display = ''; el.innerHTML = ''; return; }
+  empty.style.display = 'none';
+
+  el.innerHTML = [...S.jobs].reverse().map(j => {
+    const typeCfg = S.typeConfigs[j.concept_type] || {};
+    const logLines = (j.log || []).slice(-20).join('\n');
+    const logOpen = j.status === 'running';
+
+    return `<div class="job-card ${j.status}" id="jcard-${j.job_id}">
+      <div class="jc-header">
+        <div>
+          <div class="jc-name">${typeCfg.icon || '🔮'} ${j.concept_name || j.job_id.slice(0,16)}</div>
+          <div class="jc-type">${typeCfg.label || j.concept_type} · ${j.method}</div>
+        </div>
+        <span class="jc-status st-${j.status}">${j.status}</span>
+      </div>
+      <div class="jc-prog-wrap">
+        <div class="jc-prog-fill" style="width:${j.progress || 0}%"></div>
+      </div>
+      <div class="jc-stats">
+        <span>Step ${j.current_step || 0}/${j.total_steps || 0}</span>
+        ${j.loss ? `<span>Loss: ${j.loss}</span>` : ''}
+        ${j.started_at ? `<span>Started ${new Date(j.started_at).toLocaleTimeString()}</span>` : ''}
+      </div>
+      <div class="jc-log-toggle" onclick="toggleLog('${j.job_id}')">▾ Show log</div>
+      <div class="jc-log ${logOpen ? 'open' : ''}" id="jlog-${j.job_id}">
+        <div class="jc-log-inner" id="jlog-inner-${j.job_id}">${logLines || 'No log yet'}</div>
+      </div>
+      <div class="jc-actions">
+        ${j.status === 'running' ? `<button class="jc-btn danger" onclick="cancelJob('${j.job_id}')">Cancel</button>` : ''}
+        <button class="jc-btn danger" onclick="deleteJob('${j.job_id}')">Remove</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleLog(jobId) {
+  const el = document.getElementById(`jlog-${jobId}`);
+  el.classList.toggle('open');
+}
+
+async function cancelJob(jobId) {
+  await fetch(`/api/training/jobs/${jobId}/cancel`, { method: 'POST' });
+  toast('Job cancelled', 'info');
+  await loadJobs();
+}
+
+async function deleteJob(jobId) {
+  await fetch(`/api/training/jobs/${jobId}`, { method: 'DELETE' });
+  await loadJobs();
+  toast('Job removed', 'info');
+}
+
+// ──────────────────────────────────────────────────────────────────────────────
+// RIGHT PANEL — Trained
+// ──────────────────────────────────────────────────────────────────────────────
+function renderTrainedPanel() {
+  const el = document.getElementById('trained-list');
+  const empty = document.getElementById('trained-empty');
+  const trained = S.concepts.filter(c => c.path || c.method);
+
+  if (!trained.length) { empty.style.display = ''; el.innerHTML = ''; return; }
+  empty.style.display = 'none';
+
+  el.innerHTML = trained.map(c => {
+    const typeCfg = S.typeConfigs[c.concept_type] || {};
+    const previews = (c.preview_images || []).slice(0,3);
+    return `<div class="trained-card">
+      <div class="tc-header">
+        <div class="tc-icon">${typeCfg.icon || '🔮'}</div>
+        <div class="tc-info">
+          <div class="tc-name">${c.concept_name || c.name}</div>
+          <div class="tc-type">${typeCfg.label || c.concept_type} · ${c.method?.toUpperCase() || '—'}</div>
+        </div>
+      </div>
+      <div class="tc-trigger" onclick="copyText('${(c.trigger_word||'').replace(/'/g,"\\'")}',this)" title="Click to copy">${c.trigger_word || '—'}</div>
+      ${previews.length ? `<div class="tc-previews">${previews.map((_,i) =>
+        `<img src="/api/training/concepts/${c.concept_id}/previews/${i}" onerror="this.style.display='none'" onclick="openLightbox(this.src)">`
+      ).join('')}</div>` : ''}
+      <div class="tc-meta">
+        ${c.steps ? `<span class="tc-tag">${c.steps} steps</span>` : ''}
+        ${c.lora_rank ? `<span class="tc-tag">rank ${c.lora_rank}</span>` : ''}
+        ${c.size_mb ? `<span class="tc-tag">${c.size_mb} MB</span>` : ''}
+      </div>
+      <div class="tc-actions">
+        <button class="tc-btn use" onclick="copyText('${(c.trigger_word||'').replace(/'/g,"\\'")}',this)">Copy Trigger</button>
+        <button class="tc-btn del" onclick="deleteConcept('${c.concept_id}')">Delete</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+async function deleteConcept(id) {
+  if (!confirm('Delete this trained concept?')) return;
+  await fetch(`/api/training/concepts/${id}`, { method: 'DELETE' });
+  toast('Concept deleted', 'success');
+  await loadConcepts();
+}
+
+// ──────────────────────────────────────────────────────────────────────────────
+// UTILITY
+// ──────────────────────────────────────────────────────────────────────────────
+function switchRpTab(tab, btn) {
+  document.querySelectorAll('.rp-tab').forEach(t => t.classList.remove('active'));
+  if (btn) { btn.classList.add('active'); }
+  else { document.querySelector(`.rp-tab[onclick*="${tab}"]`)?.classList.add('active'); }
+  document.getElementById('rpt-jobs').style.display = tab === 'jobs' ? '' : 'none';
+  document.getElementById('rpt-trained').style.display = tab === 'trained' ? '' : 'none';
+}
+
+function openLightbox(src) {
+  document.getElementById('lightbox-img').src = src;
+  document.getElementById('lightbox').classList.add('open');
+}
+
+let toastTimer;
+function toast(msg, type = 'info') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = `show ${type}`;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.className = '', 3000);
+}
+
+// ── Boot ─────────────────────────────────────────────────────────────────────
+init();
+updateStepDefaults();
+</script>
+</body>
+</html>
